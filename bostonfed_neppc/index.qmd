@@ -172,18 +172,19 @@ A **CRS** defines how 3D coordinates get projected onto a 2D surface.
 
 . . .
 
-**Two CRS you'll use constantly:**
+**Three CRS you'll use constantly:**
 
 | CRS | EPSG | When you'll see it |
 |-----|------|--------------------|
 | WGS84 | **4326** | GPS coordinates, GeoJSON files, web APIs, mapgl |
-| Albers Equal Area | **5070** | Thematic maps in ggplot2 |
+| Albers Equal Area | **5070** | Thematic maps of the contiguous US |
+| Massachusetts State Plane | **26986** | Regional maps of New England |
 
 : {tbl-colwidths="[30,12,58]"}
 
 . . .
 
-**Rule of thumb:** store and share data in 4326. Project to 5070 for any static map of the contiguous US.
+**Rule of thumb:** store and share data in 4326. Project to 5070 for a static map of the contiguous US, and to a regional CRS for anything smaller.
 
 ::: {.notes}
 The most common beginner mistake is mixing CRS. If your layers don't line up, 9 times out of 10 it's a mismatch. sf will warn you but always check. You reproject with st_transform(your_data, 5070).
@@ -294,11 +295,14 @@ ne_states <- c("CT", "ME", "MA", "NH", "RI", "VT")
 
 ne_sf          <- states_sf   %>% filter(STUSPS %in% ne_states)
 ne_counties_sf <- counties_sf %>% filter(STUSPS %in% ne_states)
+
+ne_crs <- 26986  # NAD83 / Massachusetts State Plane (Mainland), in meters
 ```
 
 . . .
 
-`ggplot()` sets the map extent from the data, so the map zooms to New England on its own.
+- `ggplot()` sets the map extent from the data, so the map zooms to New England on its own
+- 5070 is centered on the middle of the country (96°W), so New England comes out tilted. A projection centered on the region (71.5°W) sits it upright
 
 ## Real Data: LACE
 
@@ -326,7 +330,7 @@ GEOID is the 5-character FIPS code: 2-digit state + 3-digit county, always zero-
 ggplot(lace_map) +
   geom_sf(aes(fill = NO_AC_PE/100), color = "white", linewidth = 0.1) +
   geom_sf(data = ne_sf, fill = NA, color = "black", linewidth = 0.3) +
-  coord_sf(crs = 5070) +
+  coord_sf(crs = ne_crs) +
   scale_fill_distiller(
     palette = "YlOrRd", direction = 1,
     labels = percent, name = "Share without A/C"
@@ -424,7 +428,7 @@ B25040_005 is "Fuel oil, kerosene, etc." New England is the one region of the co
 ggplot(heating_oil) +
   geom_sf(aes(fill = oil_pct), color = "white", linewidth = 0.1) +
   geom_sf(data = ne_sf, fill = NA, color = "black", linewidth = 0.3) +
-  coord_sf(crs = 5070) +
+  coord_sf(crs = ne_crs) +
   scale_fill_viridis_c(
     name = "Share of households\nheating with fuel oil",
     labels = percent_format(accuracy = 1),
@@ -457,6 +461,7 @@ get_acs(
   mutate(oil_pct = oil / total) %>%
   ggplot() +
   geom_sf(aes(fill = oil_pct), color = NA) +
+  coord_sf(crs = ne_crs) +
   scale_fill_viridis_c(option = "A", direction = -1,
                        name = "Share heating\nwith fuel oil",
                        labels = percent_format(accuracy = 1),
@@ -484,6 +489,7 @@ ct_map <- function(x, title) {
   ggplot(x) +
     geom_sf(fill = "#dfe7f2", color = "#1b365d", linewidth = 0.6) +
     geom_sf_text(aes(label = GEOID), size = 5) +
+    coord_sf(crs = ne_crs) +
     theme_void() +
     labs(title = title)
 }
@@ -618,7 +624,7 @@ Source: NCES EDGE public school geocodes, 2024-25 school year. The locale field 
 ```{r}
 schools_sf <- schools %>%
   st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) %>%
-  st_transform(crs = 5070) %>%
+  st_transform(crs = ne_crs) %>%
   mutate(locale = factor(locale, levels = c("City", "Suburb", "Town", "Rural")))
 ```
 
@@ -633,7 +639,7 @@ ggplot() +
   geom_sf(data = ne_sf, fill = "white", color = "black", linewidth = .25) +
   geom_sf(data = schools_sf, aes(color = locale), size = 1, alpha = .7) +
   scale_color_manual(values = c("#e41a1c", "#984ea3", "#e6ab02", "#377eb8"), name = "Locale") +
-  coord_sf(crs = 5070) +
+  coord_sf(crs = ne_crs) +
   theme_void(base_family = "Verdana") +
   theme(legend.title = element_text(face = "bold"),
         plot.subtitle = element_text(hjust = .5),
@@ -723,12 +729,12 @@ town_pop_2020 <- map_dfr(ne_states, \(st) get_decennial(
   variables = "P1_001N", year = 2020, geometry = TRUE
 )) %>%
   filter(value > 0) %>%
-  st_transform(5070) %>%
+  st_transform(ne_crs) %>%
   select(town_id = GEOID, town = NAME, pop20 = value)
 
 dunkin_by_town <- coffee_shops %>%
   filter(name == "Dunkin'") %>%
-  st_transform(5070) %>%
+  st_transform(ne_crs) %>%
   st_intersection(town_pop_2020) %>%
   st_drop_geometry() %>%
   count(town_id, name = "dunkins")
@@ -746,6 +752,7 @@ dunkin_sf <- town_pop_2020 %>%
 p1 <- ggplot() +
   geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +
   geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  coord_sf(crs = ne_crs) +
   scale_fill_viridis_c(option = "mako", name = "Dunkin' locations",
                        trans = "log10", direction = -1, na.value = "gray95") +
   theme_void() + theme(legend.position = "bottom") +
@@ -754,6 +761,7 @@ p1 <- ggplot() +
 p2 <- ggplot() +
   geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +
   geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  coord_sf(crs = ne_crs) +
   scale_fill_distiller(palette = "Oranges", name = "Per 10,000 residents",
                        direction = 1, na.value = "white") +
   theme_void() + theme(legend.position = "bottom") +

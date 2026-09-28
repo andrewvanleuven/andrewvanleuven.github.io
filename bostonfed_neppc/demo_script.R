@@ -55,6 +55,11 @@ ne_states <- c("CT", "ME", "MA", "NH", "RI", "VT")
 ne_sf          <- states_sf   %>% filter(STUSPS %in% ne_states)
 ne_counties_sf <- counties_sf %>% filter(STUSPS %in% ne_states)
 
+# 5070 is centered on the middle of the country (96W), so New England comes
+# out tilted. Massachusetts State Plane (Mainland) is centered at 71.5W, near
+# the middle of the region, and uses meters.
+ne_crs <- 26986
+
 # --- Real data: LACE (Lack of Air Conditioning Estimate) ---
 # Source: U.S. Census Bureau -- newly released 2023 county-level estimates
 # https://www2.census.gov/programs-surveys/demo/datasets/lace/2023/
@@ -70,7 +75,7 @@ lace_map <- ne_counties_sf %>%
 ggplot(lace_map) +
   geom_sf(aes(fill = NO_AC_PE/100), color = "white", linewidth = 0.1) +
   # geom_sf(data = ne_sf, fill = NA, color = "black", linewidth = 0.3) +
-  # coord_sf(crs = 5070) +
+  # coord_sf(crs = ne_crs) +
   # scale_fill_distiller(
   #   palette = "YlOrRd",
   #   direction = 1,
@@ -122,7 +127,7 @@ heating_oil <- get_acs(
 ggplot(heating_oil) +
   geom_sf(aes(fill = oil_pct), color = "white", linewidth = 0.1) +
   geom_sf(data = ne_sf, fill = NA, color = "black", linewidth = 0.3) +
-  coord_sf(crs = 5070) +
+  coord_sf(crs = ne_crs) +
   scale_fill_viridis_c(
     name      = "Share of households\nheating with fuel oil",
     labels    = percent_format(accuracy = 1),
@@ -153,6 +158,7 @@ get_acs(
   mutate(oil_pct = oil / total) %>%
   ggplot() +
   geom_sf(aes(fill = oil_pct), color = NA) +
+  coord_sf(crs = ne_crs) +
   scale_fill_viridis_c(
     name      = "Share heating\nwith fuel oil",
     labels    = percent_format(accuracy = 1),
@@ -175,6 +181,7 @@ ct_map <- function(x, title) {
   ggplot(x) +
     geom_sf(fill = "#dfe7f2", color = "#1b365d", linewidth = 0.6) +
     geom_sf_text(aes(label = GEOID), size = 5) +
+    coord_sf(crs = ne_crs) +
     theme_void() +
     labs(title = title)
 }
@@ -276,7 +283,7 @@ glimpse(schools)
 
 schools_sf <- schools %>%
   st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) %>%
-  st_transform(crs = 5070) %>%
+  st_transform(crs = ne_crs) %>%
   mutate(locale = factor(locale, levels = c("City", "Suburb", "Town", "Rural")))
 
 ggplot() +
@@ -289,7 +296,7 @@ ggplot() +
     values = c("#e41a1c", "#984ea3", "#e6ab02", "#377eb8"),
     name   = "Locale"
   ) +
-  coord_sf(crs = 5070) +
+  coord_sf(crs = ne_crs) +
   theme_void(base_family = "Verdana") +
   theme(
     plot.title    = element_text(face = "bold", hjust = .5),
@@ -382,12 +389,12 @@ town_pop_2020 <- map_dfr(ne_states, \(st) get_decennial(
   geometry  = TRUE
 )) %>%
   filter(value > 0) %>%
-  st_transform(5070) %>%
+  st_transform(ne_crs) %>%
   select(town_id = GEOID, town = NAME, pop20 = value)
 
 dunkin_by_town <- coffee_shops %>%
   filter(name == "Dunkin'") %>%
-  st_transform(5070) %>%
+  st_transform(ne_crs) %>%
   st_intersection(town_pop_2020) %>%
   st_drop_geometry() %>%
   count(town_id, name = "dunkins")
@@ -401,6 +408,7 @@ dunkin_sf <- town_pop_2020 %>%
 p1 <- ggplot() +
   geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +
   geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  coord_sf(crs = ne_crs) +
   scale_fill_viridis_c(
     option    = "mako",
     name      = "Dunkin' locations",
@@ -416,6 +424,7 @@ p1 <- ggplot() +
 p2 <- ggplot() +
   geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +
   geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  coord_sf(crs = ne_crs) +
   scale_fill_distiller(
     palette   = "Oranges",
     name      = "Per 10,000 residents",
