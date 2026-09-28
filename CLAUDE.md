@@ -40,6 +40,10 @@ A post can be fully self-contained. The `09_2026_rent` post pulls its own ACS da
 
 **Three posts are deliberately pinned to `freeze: true`** in their own frontmatter, which overrides the folder default: `03_2026_popest`, `07_2026_golf`, `09_2026_rent`. All three embed geometry in mapgl widgets, so every re-execution writes a multi-megabyte blob into git history. **To edit any of them, flip the pin to `auto` first, render, then flip it back and render again to confirm nothing re-executed.**
 
+The two revealjs decks, `aaea_webinar` and `bostonfed_neppc`, are pinned the same way through `execute: freeze: true`. The frozen output includes the slide text as well as the code results, so under `true` even a prose edit never reaches the published deck. Render the single file (which always executes) after any edit.
+
+`bostonfed_neppc` reads its CSVs from the published site URLs, so the audience can run the code as shown. A hidden `read_csv()` wrapper in its setup chunk strips the URL prefix and reads the identical copies in `data/`, so the deck renders before the site is live. `data/build_data.R` rebuilds those CSVs (Overture places via DuckDB, NCES school geocodes).
+
 **Editing `posts/_metadata.yml` invalidates every post**, because it is merged into each post's frontmatter. A one-line change there re-executes the whole blog.
 
 **`freeze` is only honored on a project-wide `quarto render` or `quarto preview`.** Rendering a single file (`quarto render posts/x/index.qmd`) always executes.
@@ -111,10 +115,11 @@ Error in FUN(X[[i]], ...) :
   Dependency maptiler-geocoding-control 2.1.7 is not disk-based
 ```
 
-**Fix:** Edit the YAML file in the installed package to replace the CDN `href` with the local `src` path. The file to patch is:
+**Fix:** Edit the YAML file in the installed package to replace the CDN `href` with the local `src` path. The bug is still present in `mapgl` 0.5.0, and the patch is lost whenever `mapgl` is reinstalled, so re-check after any R upgrade. The file to patch is:
 
-```
-/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/library/mapgl/htmlwidgets/maplibregl_compare.yaml
+```r
+system.file("htmlwidgets/maplibregl_compare.yaml", package = "mapgl")
+# R 4.6: /Library/Frameworks/R.framework/Versions/4.6/Resources/library/mapgl/htmlwidgets/maplibregl_compare.yaml
 ```
 
 Find this block:
@@ -132,7 +137,17 @@ Replace with:
     src: "htmlwidgets/lib/maptiler-geocoding-control"
 ```
 
-Also: `mapboxgl()` is entirely CDN-based (Mapbox licensing prevents bundling). Use `maplibre()` with `carto_style()` instead in revealjs presentations.
+### `s2` has no CRAN binary for R 4.6 on macOS
+
+`install.packages("sf")` succeeds but `s2` fails with a 404, and anything spherical (`st_join`, `st_intersection` on lon/lat) then errors with "there is no package called 's2'". Install it from r-universe instead:
+
+```r
+install.packages("s2", repos = c("https://r-spatial.r-universe.dev", "https://cloud.r-project.org"))
+```
+
+### `mapboxgl()` in revealjs
+
+`mapboxgl()` is entirely CDN-based (Mapbox licensing prevents bundling). Use `maplibre()` with `carto_style()` instead in revealjs presentations.
 
 ## Rules
 

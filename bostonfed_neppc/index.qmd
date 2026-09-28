@@ -1,0 +1,877 @@
+---
+title: "Introduction to Maps"
+subtitle: "Federal Reserve Bank of Boston | New England Public Policy Center"
+author: "Andrew Van Leuven | University of Vermont"
+date: "2026-10-01"  # TODO: set the real date
+date-format: long
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    code-line-numbers: false
+    syntax-highlighting: github
+    footer: "Introduction to Maps | Andrew Van Leuven"
+    incremental: true
+    width: 1600
+    height: 1000
+    embed-resources: false
+resources:
+  - data/
+execute:
+  echo: true
+  eval: true
+  freeze: true
+  warning: false
+  message: false
+  fig-width: 16
+  fig-height: 8
+---
+
+```{=html}
+<style>
+.reveal pre code { max-height: 800px; }
+</style>
+```
+
+## Follow Along
+
+Scan to download the R script used in today's demo:
+
+![](img/qr_r_script.png){fig-align="center" height="600px"}
+
+**GitHub Link**: [`https://github.com/andrewvanleuven/andrewvanleuven.github.io/blob/main/bostonfed_neppc/demo_script.R`](https://github.com/andrewvanleuven/andrewvanleuven.github.io/blob/main/bostonfed_neppc/demo_script.R){style="font-size: 0.5em;"}
+
+## Agenda
+
+::: {.nonincremental}
+1. Mapping basics
+2. Mapping in ggplot2
+3. Census data with `tidycensus`
+4. Point data and basic GIS operations
+:::
+
+::: {.notes}
+Welcome everyone. We have about 60 minutes together. We'll do live demos along the way using demo_script.R -- feel free to open it and follow along in RStudio. Questions at the end.
+:::
+
+---
+
+## Packages We'll Use Today
+
+```r
+install.packages(c(
+  "tidyverse",   # data manipulation + ggplot2
+  "sf",          # spatial data in R
+  "tigris",      # US Census boundary files
+  "tidycensus",  # Census + ACS data with geometry
+  "mapgl",       # interactive web maps
+  "rmapshaper",  # simplifying boundaries for web maps
+  "classInt",    # natural breaks for color scales
+  "RColorBrewer",# color palettes
+  "patchwork"    # side-by-side ggplots
+))
+```
+
+```{r}
+#| echo: false
+library(tidyverse)
+library(sf)
+library(tigris)
+library(tidycensus)
+library(mapgl)
+library(rmapshaper)
+library(classInt)
+library(RColorBrewer)
+library(patchwork)
+library(scales)
+library(glue)
+library(viridisLite)
+options(tigris_use_cache = TRUE)
+
+# The slides show the published data URLs, which is what attendees run. At
+# render time, read the identical copies in data/ so the deck renders before
+# (and without) the site being live.
+read_csv <- function(file, ...) {
+  readr::read_csv(sub("^https://andrewvanleuven.github.io/bostonfed_neppc/", "", file), ...)
+}
+```
+
+# Part 1: Mapping Basics {background-color="#1b365d" color="white"}
+
+## What Is GIS?
+
+**Geographic Information Systems** = data + location
+
+- Any dataset with a spatial component can be put on a map
+- Regional economics is inherently spatial: labor markets, commuting sheds, housing markets, municipal finance
+- Maps reveal patterns that tables and charts simply cannot
+
+. . .
+
+**Today's goal:** get you from zero to a working map pipeline in R
+
+::: {.notes}
+GIS has historically required specialized software (ArcGIS, QGIS). R has changed that dramatically. You can do most of what you'd do in ArcGIS from a .R script.
+:::
+
+## Types of Spatial Data
+
+::: {.columns}
+::: {.column width="55%"}
+**Vector data** (what we'll use today)
+
+| Type | Examples |
+|------|---------|
+| **Points** | employers, schools, stores, transit stops |
+| **Lines** | roads, rivers, rail corridors |
+| **Polygons** | towns, counties, states, tracts |
+
+:::
+::: {.column width="45%"}
+**Raster data** (not today)
+
+- A grid of cells, like a photo
+- Elevation, land cover, satellite imagery
+- Temperature, precipitation, and other climate variables
+- Handled in R via `terra` / `stars`
+:::
+:::
+
+::: {.notes}
+Almost all the data you'll encounter in regional economics is vector data. County- and town-level ACS stats map to polygons. Establishment locations map to points. Raster data comes up in remote sensing and climate work but we won't need it today.
+:::
+
+## What Lives in an `sf` Object?
+
+An `sf` data frame is just a regular data frame with one extra column: `geometry`
+
+```
+Simple feature collection with 3,234 features
+Geometry type: MULTIPOLYGON
+CRS: NAD83 (EPSG:4269)
+
+   GEOID  NAME         STATEFP  ALAND        geometry
+1  01001  Autauga      01       1539602840   MULTIPOLYGON(...)
+2  01003  Baldwin      01       4117521611   MULTIPOLYGON(...)
+3  01005  Barbour      01       2291820706   MULTIPOLYGON(...)
+```
+
+. . .
+
+The `geometry` column is a list of all the coordinate pairs (longitude, latitude) that define each shape. For a polygon, it's every vertex. For a point, it's just one.
+
+::: {.notes}
+This is the key insight that makes R spatial data so ergonomic. You don't need to learn a new data model. filter(), mutate(), left_join() all work exactly as you'd expect.
+:::
+
+## Coordinate Reference Systems
+
+**The earth is round. Maps are flat. Something has to give.**
+
+A **CRS** defines how 3D coordinates get projected onto a 2D surface.
+
+. . .
+
+**Two CRS you'll use constantly:**
+
+| CRS | EPSG | When you'll see it |
+|-----|------|--------------------|
+| WGS84 | **4326** | GPS coordinates, GeoJSON files, web APIs, mapgl |
+| Albers Equal Area | **5070** | Thematic maps in ggplot2 |
+
+: {tbl-colwidths="[30,12,58]"}
+
+. . .
+
+**Rule of thumb:** store and share data in 4326. Project to 5070 for any static map of the contiguous US.
+
+::: {.notes}
+The most common beginner mistake is mixing CRS. If your layers don't line up, 9 times out of 10 it's a mismatch. sf will warn you but always check. You reproject with st_transform(your_data, 5070).
+:::
+
+## Why Projections Matter
+
+![](https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Comparison_of_cartography_surface_development.svg/960px-Comparison_of_cartography_surface_development.svg.png){fig-align="center" height="430px"}
+
+::: {style="font-size: 0.45em; color: #888; text-align: center; margin-top: 0.2em;"}
+"Comparison of tangent and secant cylindrical, conic and azimuthal map projections" by cmglee et al., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons
+:::
+
+## Types of Maps
+
+::: {.columns}
+::: {.column width="72%"}
+
+::: {layout-ncol=4}
+![Choropleth](img/choropleth.png){height="300px"}
+
+![Dot map](img/dot_map.png){height="300px"}
+
+![Proportional symbol](img/proportional_symbol.png){height="300px"}
+
+![Reference](img/reference.jpg){height="300px"}
+:::
+
+:::
+::: {.column width="28%"}
+
+::: {style="font-size: 0.75em;"}
+**Choropleth**: areas shaded by value
+
+**Dot map**: one dot per unit
+
+**Proportional symbol**: symbol size = quantity
+
+**Reference**: orientation / context
+:::
+
+:::
+:::
+
+# Part 2: Mapping in ggplot2 {background-color="#1b365d" color="white"}
+
+## Getting Boundary Data
+
+- **TIGER/Line files**: the Census Bureau's authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more
+- **`tigris`**: an R package that downloads TIGER/Line files directly from the Census API and returns them as `sf` objects, ready to map
+
+```{r}
+#| results: hide
+states_sf <- states(cb = TRUE, resolution = "20m") %>%
+  filter(!STUSPS %in% c("AK", "HI", "PR", "VI", "GU", "AS", "MP"))
+
+counties_sf <- counties(cb = TRUE, resolution = "20m") %>%
+  filter(!STATEFP %in% c("02", "15", "72", "78", "66", "60", "69"))
+```
+
+- `cb = TRUE`: simplified cartographic boundary (better for maps)
+- `resolution = "20m"`: 1:20,000,000 scale (right for national maps)
+- The filter removes Alaska, Hawaii, and territories
+
+::: {.notes}
+tigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use.
+:::
+
+## Your First Map
+
+```{r}
+#| output-location: slide
+ggplot(states_sf) +
+  geom_sf()
+```
+
+`geom_sf()` reads the `geometry` column and draws the shapes. But it looks flat and weird -- let's fix that.
+
+## Applying a Projection
+
+```{r}
+#| output-location: slide
+ggplot(states_sf) +
+  geom_sf() +
+  coord_sf(crs = 5070)
+```
+
+`coord_sf()` reprojects the visualization without modifying your data. This single line is the most impactful improvement you can make to a US national map.
+
+## Styling
+
+```{r}
+#| output-location: slide
+ggplot(states_sf) +
+  geom_sf(fill = "dodgerblue", color = "white", linewidth = 0.3) +
+  coord_sf(crs = 5070) +
+  theme_void()
+```
+
+`theme_void()` removes axes, gridlines, and background -- almost always the right choice for a finished map.
+
+## Zooming In: New England
+
+An `sf` object filters like any data frame, so a regional map is one `filter()` away.
+
+```{r}
+ne_states <- c("CT", "ME", "MA", "NH", "RI", "VT")
+
+ne_sf          <- states_sf   %>% filter(STUSPS %in% ne_states)
+ne_counties_sf <- counties_sf %>% filter(STUSPS %in% ne_states)
+```
+
+. . .
+
+`ggplot()` sets the map extent from the data, so the map zooms to New England on its own.
+
+## Real Data: LACE
+
+New from the Census Bureau: county-level estimates of households without air conditioning.
+
+```{r}
+lace <- read_csv("https://www2.census.gov/programs-surveys/demo/datasets/lace/2023/LACE_23_County.csv") %>%
+  mutate(GEOID = paste0(STATE, COUNTY))
+
+lace_map <- ne_counties_sf %>%
+  left_join(lace, by = "GEOID")
+```
+
+This is the standard workflow: get boundaries from `tigris`, join your data on GEOID, map it.
+
+::: {.notes}
+GEOID is the 5-character FIPS code: 2-digit state + 3-digit county, always zero-padded. This is the universal join key for any Census-derived county data. Northern New England has some of the lowest AC adoption in the country, which matters more every summer.
+:::
+
+## Building the Map Incrementally
+
+```{r}
+#| output-location: slide
+#| fig-height: 9
+ggplot(lace_map) +
+  geom_sf(aes(fill = NO_AC_PE/100), color = "white", linewidth = 0.1) +
+  geom_sf(data = ne_sf, fill = NA, color = "black", linewidth = 0.3) +
+  coord_sf(crs = 5070) +
+  scale_fill_distiller(
+    palette = "YlOrRd", direction = 1,
+    labels = percent, name = "Share without A/C"
+  ) +
+  theme_void() +
+  theme(legend.position = "right",
+        plot.title = element_text(face = "bold", hjust = .5)) +
+  labs(title = "Households without Air Conditioning by County (2023)")
+```
+
+::: {.notes}
+[Live demo.] In demo_script.R, start with most of these arguments commented out. Uncomment one at a time so the audience can see what each piece contributes to the finished map.
+:::
+
+## Color Scale Options
+
+```{r}
+#| eval: false
+# Sequential (one hue, light to dark)
+scale_fill_distiller(palette = "YlOrRd", direction = 1)
+scale_fill_viridis_c(option = "rocket")
+
+# Diverging (two hues, use when 0 means something)
+scale_fill_distiller(palette = "RdBu", direction = 1)
+
+# Right-skewed data: log-transform the scale
+scale_fill_viridis_c(trans = "log10", labels = scales::comma)
+```
+
+> Avoid rainbow palettes (`rainbow()`, `jet`). They are not perceptually uniform and create false visual boundaries in your data.
+
+- **ColorBrewer** ([colorbrewer2.org](http://colorbrewer2.org/)) — designed by cartographer Cynthia Brewer, it provides rigorously tested sequential, diverging, and qualitative palettes optimized for maps. No need to reinvent the wheel; the cartographers already laid the groundwork.
+
+# Part 3: Census Data {background-color="#1b365d" color="white"}
+
+## `tidycensus`
+
+`tidycensus` pulls Census Bureau data directly into R, with geometry attached if you want it.
+
+```{r}
+#| eval: false
+# one-time setup -- free key at api.census.gov/data/key_signup.html
+census_api_key("YOUR_KEY_HERE", install = TRUE)
+```
+
+**Covers:** Decennial Census, ACS 1-year and 5-year, and more
+
+::: {.notes}
+ACS data is estimated, not a headcount. The smaller the geography, the larger the margin of error. A tract-level estimate has a much wider confidence interval than a county-level one, and small New England towns are noisier still.
+:::
+
+## Finding Variables
+
+```{r}
+v24 <- load_variables(2024, "acs5", cache = TRUE)
+```
+
+```{r}
+#| output-location: fragment
+v24 %>%
+  filter(str_detect(concept, regex("heating fuel", ignore_case = TRUE))) %>%
+  select(name, label, concept)
+```
+
+There are ~28,000 ACS 5-year variables. `load_variables()` + `str_detect()` is how you find what you need.
+
+## Pulling Heating Fuel Data with Geometry
+
+```{r}
+#| results: hide
+heating_oil <- get_acs(
+  geography = "county",
+  state     = ne_states,
+  variables = c(oil   = "B25040_005",
+                total = "B25040_001"),
+  year      = 2024,
+  geometry  = TRUE
+) %>%
+  select(GEOID, NAME, variable, estimate) %>%
+  pivot_wider(names_from = variable, values_from = estimate) %>%
+  mutate(oil_pct = oil / total)
+```
+
+`geometry = TRUE` is the killer feature: one call returns data and boundaries together.
+
+::: {.notes}
+B25040_005 is "Fuel oil, kerosene, etc." New England is the one region of the country where heating oil is still a mainstream fuel, which ties household budgets directly to global distillate prices every winter.
+:::
+
+## Heating Oil Dependence by County
+
+```{r}
+#| output-location: slide
+#| fig-height: 9
+ggplot(heating_oil) +
+  geom_sf(aes(fill = oil_pct), color = "white", linewidth = 0.1) +
+  geom_sf(data = ne_sf, fill = NA, color = "black", linewidth = 0.3) +
+  coord_sf(crs = 5070) +
+  scale_fill_viridis_c(
+    name = "Share of households\nheating with fuel oil",
+    labels = percent_format(accuracy = 1),
+    option = "rocket",
+    direction = -1
+  ) +
+  theme_void(base_family = "Verdana") +
+  theme(legend.title = element_text(face = "bold"),
+        plot.title = element_text(face = "bold", hjust = .5),
+        plot.subtitle = element_text(hjust = .5)) +
+  labs(title = "Heating Oil Dependence by County",
+       subtitle = "2020-2024 5-year ACS Estimates")
+```
+
+## Going Smaller: Census Tracts
+
+Change `geography = "county"` to `geography = "tract"`:
+
+```{r}
+#| output-location: slide
+#| results: hide
+#| fig-height: 9
+get_acs(
+  geography = "tract", state = "ME",
+  variables = c(oil = "B25040_005", total = "B25040_001"),
+  year = 2024, geometry = TRUE
+) %>%
+  select(GEOID, NAME, variable, estimate) %>%
+  pivot_wider(names_from = variable, values_from = estimate) %>%
+  mutate(oil_pct = oil / total) %>%
+  ggplot() +
+  geom_sf(aes(fill = oil_pct), color = NA) +
+  scale_fill_viridis_c(option = "A", direction = -1,
+                       name = "Share heating\nwith fuel oil",
+                       labels = percent_format(accuracy = 1),
+                       na.value = "grey90") +
+  theme_void() +
+  labs(title = "Heating Oil Dependence by Census Tract, Maine",
+       subtitle = "2020-2024 5-year ACS Estimates")
+```
+
+::: {.notes}
+Everything is the same except geography and state. tidycensus supports county, tract, block group, place, county subdivision, ZCTA, and more. Portland and Bangor stand out as the places where natural gas service reaches.
+:::
+
+## A New England Quirk: Connecticut
+
+In 2022 the Census Bureau replaced Connecticut's **8 counties** with **9 planning regions**.
+
+```{r}
+#| output-location: slide
+#| results: hide
+ct_2019 <- counties(state = "CT", cb = TRUE, year = 2019)
+ct_2024 <- counties(state = "CT", cb = TRUE, year = 2024)
+
+ct_map <- function(x, title) {
+  ggplot(x) +
+    geom_sf(fill = "#dfe7f2", color = "#1b365d", linewidth = 0.6) +
+    geom_sf_text(aes(label = GEOID), size = 5) +
+    theme_void() +
+    labs(title = title)
+}
+
+ct_map(ct_2019, "2019: 8 counties") + ct_map(ct_2024, "2024: 9 planning regions")
+```
+
+. . .
+
+The boundaries **and** the GEOIDs changed (`09001` → `09110`–`09190`), so any county panel that spans 2022 breaks in Connecticut.
+
+::: {.notes}
+Most economists find this out when a merge silently drops Connecticut. The Census Bureau publishes a crosswalk, but for a lot of work the better answer is to use towns, which did not change. That's next.
+:::
+
+## Towns: County Subdivisions
+
+In New England, **towns** are the unit that matters. Census calls them *county subdivisions*.
+
+```{r}
+#| results: hide
+wfh_towns <- function(year, geometry = FALSE) {
+  map_dfr(ne_states, \(st) get_acs(
+    geography = "county subdivision", state = st, year = year,
+    variables = c(wfh = "B08301_021", workers = "B08301_001"),
+    geometry = geometry
+  )) %>%
+    select(GEOID, NAME, variable, estimate) %>%
+    pivot_wider(names_from = variable, values_from = estimate) %>%
+    filter(workers > 0) %>%
+    mutate(wfh_pct = wfh / workers)
+}
+
+wfh_2019 <- wfh_towns(2019)
+wfh_2024 <- wfh_towns(2024, geometry = TRUE)
+```
+
+`get_acs()` only fetches county subdivision geometry one state at a time, so we loop with `map_dfr()`.
+
+## Joining Across the Connecticut Break
+
+```{r}
+sum(!wfh_2024$GEOID %in% wfh_2019$GEOID)
+```
+
+. . .
+
+A town GEOID embeds its county, so every Connecticut town "moved." The fix is to join on **state FIPS + the 5-digit town code**, which never changed:
+
+```{r}
+town_key <- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))
+
+wfh_towns_sf <- wfh_2024 %>%
+  mutate(key = town_key(GEOID)) %>%
+  left_join(wfh_2019 %>% transmute(key = town_key(GEOID), wfh_pct_2019 = wfh_pct),
+            by = "key") %>%
+  rename(wfh_pct_2024 = wfh_pct)
+```
+
+## Finding Better Breaks: Jenks
+
+Skewed data looks like one color with a linear scale. Jenks natural breaks fix that.
+
+```{r}
+combined <- c(wfh_towns_sf$wfh_pct_2019, wfh_towns_sf$wfh_pct_2024)
+
+brks <- classIntervals(combined[!is.na(combined)], n = 5, style = "jenks")$brks %>%
+  round(2)
+
+pal <- brewer.pal(length(brks), "YlGnBu")
+```
+
+Using the combined distribution ensures both maps share the same color scale.
+
+## Keeping Web Maps Light
+
+Interactive maps ship every vertex to the browser. Simplify what the widget embeds:
+
+```{r}
+wfh_web <- wfh_towns_sf %>%
+  st_transform(4326) %>%
+  ms_simplify(keep = 0.35, keep_shapes = TRUE)
+```
+
+- `keep = 0.35` keeps 35% of the vertices; shared borders stay shared, so towns still tile
+- Keep full resolution for analysis and static maps
+
+## Comparing Maps with `compare()`
+
+```{r}
+#| eval: true
+#| output-location: slide
+wfh_map <- function(column, title) {
+  maplibre(bounds = ne_sf, style = carto_style("voyager")) %>%
+    add_source(id = "towns", data = wfh_web) %>%
+    add_fill_layer(id = column, source = "towns",
+      fill_color = interpolate(column = column,
+                               values = brks, stops = pal, na_color = "lightgrey"),
+      fill_opacity = 0.85, tooltip = "NAME") %>%
+    add_line_layer(id = "states", source = ne_sf, line_width = .5) %>%
+    add_continuous_legend(title, values = percent(brks), colors = pal,
+                          position = "top-left")
+}
+
+compare(wfh_map("wfh_pct_2019", "Work from home, 2015-2019"),
+        wfh_map("wfh_pct_2024", "Work from home, 2020-2024"),
+        height = "900px")
+```
+
+::: {.notes}
+Drag the slider. Remote work roughly doubled nearly everywhere, but look at the ring around Boston and the Upper Valley versus the old mill towns. Tiny towns swing wildly because the ACS margins of error are huge there; zoom in and hover to show one.
+:::
+
+# Part 4: Point Data and GIS {background-color="#1b365d" color="white"}
+
+## From Table to Map
+
+Any table with latitude and longitude columns can become a spatial dataset.
+
+```{r}
+#| output-location: fragment
+schools <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv")
+glimpse(schools)
+```
+
+::: {.notes}
+Source: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES's urban-centric classification: city, suburb, town, rural.
+:::
+
+## `st_as_sf()`: Adding Geometry
+
+```{r}
+schools_sf <- schools %>%
+  st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) %>%
+  st_transform(crs = 5070) %>%
+  mutate(locale = factor(locale, levels = c("City", "Suburb", "Town", "Rural")))
+```
+
+`st_as_sf()` turns lat/lon columns into a `geometry` column. After that, it's a normal `sf` object.
+
+## Public Schools by Locale
+
+```{r}
+#| output-location: slide
+#| fig-height: 9
+ggplot() +
+  geom_sf(data = ne_sf, fill = "white", color = "black", linewidth = .25) +
+  geom_sf(data = schools_sf, aes(color = locale), size = 1, alpha = .7) +
+  scale_color_manual(values = c("#e41a1c", "#984ea3", "#e6ab02", "#377eb8"), name = "Locale") +
+  coord_sf(crs = 5070) +
+  theme_void(base_family = "Verdana") +
+  theme(legend.title = element_text(face = "bold"),
+        plot.subtitle = element_text(hjust = .5),
+        plot.title = element_text(face = "bold", hjust = .5)) +
+  guides(color = guide_legend(override.aes = list(size = 4))) +
+  labs(title = "New England Public Schools",
+       subtitle = "NCES Locale Classification, 2024-25")
+```
+
+## Categorical Point Maps with `mapgl`
+
+```{r}
+#| eval: true
+#| output-location: slide
+grocery_stores <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/grocery_stores.csv") %>%
+  st_as_sf(wkt = "geometry_wkt", crs = 4326) %>%
+  mutate(tooltip = glue("<b>{name}</b><br>{city_name}, {state}"))
+
+grocers <- c("Market Basket", "Hannaford", "Stop & Shop", "Shaw's", "Price Chopper")
+grocer_colors <- c("#c8102e", "#5a8f29", "#6c2c91", "#0072ce", "#f39200")
+
+maplibre(style = carto_style("positron"), bounds = ne_sf) %>%
+  add_circle_layer(
+    id = "poi-grocery", source = grocery_stores,
+    circle_color = match_expr("name", values = grocers, stops = grocer_colors),
+    circle_radius = 5, circle_stroke_color = "#ffffff",
+    circle_stroke_width = .6, circle_opacity = 0.85, tooltip = "tooltip"
+  ) %>%
+  add_line_layer(id = "states", source = ne_sf, line_width = .5) %>%
+  add_categorical_legend(
+    legend_title = "New England Supermarket Chains",
+    values = grocers, colors = grocer_colors,
+    patch_shape = "circle", position = "bottom-right",
+    layer_id = "poi-grocery", interactive = TRUE
+  )
+```
+
+::: {.notes}
+Source: Overture Maps Foundation. Click the legend entries to toggle chains. The territories barely overlap: Stop & Shop in southern New England, Hannaford in Maine, Price Chopper along the New York border, Market Basket radiating out of the Merrimack Valley.
+:::
+
+## Dunkin' vs. Starbucks
+
+```{r}
+#| eval: true
+#| output-location: slide
+coffee_shops <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv") %>%
+  st_as_sf(wkt = "geometry_wkt", crs = 4326) %>%
+  mutate(tooltip = glue("<b>{name}</b><br>{city_name}, {state}"))
+
+maplibre(style = carto_style("positron"), bounds = ne_sf) %>%
+  add_circle_layer(
+    id           = "poi-coffee",
+    source       = coffee_shops,
+    circle_color = match_expr(
+      "name",
+      values = c("Dunkin'", "Starbucks"),
+      stops  = c("#FF671F", "#00704A")
+    ),
+    circle_radius       = 4,
+    circle_stroke_color = "white",
+    circle_stroke_width = .4,
+    circle_opacity      = 0.8,
+    tooltip             = "tooltip"
+  ) %>%
+  add_categorical_legend(
+    legend_title = "Coffee Chains",
+    values       = c("Dunkin'", "Starbucks"),
+    colors       = c("#FF671F", "#00704A"),
+    patch_shape  = "circle",
+    position     = "bottom-right",
+    layer_id     = "poi-coffee",
+    interactive  = TRUE
+  )
+```
+
+::: {.notes}
+Source: Overture Maps Foundation. Roughly 2,700 Dunkin' locations to 750 Starbucks across the region. Toggle Dunkin' off to see how Starbucks hugs the interstates and the wealthier Boston suburbs.
+:::
+
+## `st_intersection`: Points in Polygons
+
+```{r}
+#| results: hide
+town_pop_2020 <- map_dfr(ne_states, \(st) get_decennial(
+  geography = "county subdivision", state = st,
+  variables = "P1_001N", year = 2020, geometry = TRUE
+)) %>%
+  filter(value > 0) %>%
+  st_transform(5070) %>%
+  select(town_id = GEOID, town = NAME, pop20 = value)
+
+dunkin_by_town <- coffee_shops %>%
+  filter(name == "Dunkin'") %>%
+  st_transform(5070) %>%
+  st_intersection(town_pop_2020) %>%
+  st_drop_geometry() %>%
+  count(town_id, name = "dunkins")
+
+dunkin_sf <- town_pop_2020 %>%
+  left_join(dunkin_by_town, by = "town_id") %>%
+  replace_na(list(dunkins = 0)) %>%
+  mutate(dunkins_per_10k = dunkins / pop20 * 10000)
+```
+
+## Raw Counts vs Per Capita
+
+```{r}
+#| output-location: slide
+p1 <- ggplot() +
+  geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +
+  geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  scale_fill_viridis_c(option = "mako", name = "Dunkin' locations",
+                       trans = "log10", direction = -1, na.value = "gray95") +
+  theme_void() + theme(legend.position = "bottom") +
+  labs(title = "Raw counts")
+
+p2 <- ggplot() +
+  geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +
+  geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  scale_fill_distiller(palette = "Oranges", name = "Per 10,000 residents",
+                       direction = 1, na.value = "white") +
+  theme_void() + theme(legend.position = "bottom") +
+  labs(title = "Per capita")
+
+p1 + p2
+```
+
+::: {.notes}
+Raw counts favor dense, populous places: Boston has 131 Dunkin's. Per capita, the leaders are small towns on highway exits, like Tilton NH on I-93, where travelers inflate the numerator. Always normalize for a choropleth unless you're specifically making a point about total volume, and think about whose population the denominator really is.
+:::
+
+## Buffer Analysis: `st_buffer`
+
+```{r}
+#| eval: true
+#| output-location: slide
+maine_grocery_buffers <- grocery_stores %>%
+  filter(state == "ME") %>%
+  st_transform(26919) %>%
+  st_buffer(10 * 1609.34) %>%
+  st_transform(4326)
+
+maplibre(bounds = filter(ne_sf, STUSPS == "ME"),
+         style = carto_style("positron")) %>%
+  add_fill_layer(
+    id = "buffers", source = maine_grocery_buffers,
+    fill_color = "#202020", fill_opacity = 0.4
+  )
+```
+
+`st_buffer()` creates a polygon a fixed distance around each point. CRS 26919 (UTM zone 19N) uses meters, so 10 miles = 16,093 meters.
+
+::: {.notes}
+Everything outside the gray is more than 10 miles from a major supermarket chain. That's about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren't in this chain-only dataset.
+:::
+
+## From Dense Points to Heatmap
+
+```{r}
+#| eval: true
+#| output-location: slide
+ma_dunkin <- coffee_shops %>%
+  filter(state == "MA", name == "Dunkin'") %>%
+  st_jitter(factor = 0.0001)
+
+maplibre(style = carto_style("positron"),
+         bounds = filter(ne_sf, STUSPS == "MA")) %>%
+  add_circle_layer(
+    id = "poi-dunkin", source = ma_dunkin,
+    circle_color = "#FF671F", circle_stroke_color = "white", circle_stroke_width = 1
+  ) %>%
+  add_heatmap_layer(
+    id = "heatmap", source = ma_dunkin, heatmap_radius = 25,
+    heatmap_color = interpolate(
+      property = "heatmap-density", values = seq(0, 1, 0.2),
+      stops = c("transparent", magma(5))
+    )
+  )
+```
+
+## More Things `sf` Can Do
+
+```r
+st_distance()        # distance between features (in CRS units)
+st_nearest_feature() # index of the nearest feature in another layer
+st_centroid()        # geometric center of a polygon
+st_area()            # area of a polygon (in CRS units)
+st_union()           # merge / dissolve geometries into one
+st_bbox()            # bounding box of a layer
+st_crop()            # clip features to a rectangular extent
+st_within()          # is feature A fully inside feature B?
+st_touches()         # do features share a boundary?
+```
+
+sf cheat sheet: [rstudio.github.io/cheatsheets/sf.pdf](https://rstudio.github.io/cheatsheets/sf.pdf)
+
+## More Examples of Spatial Data Visualization in R
+
+![](img/SCR-20260604-hdqy.png){fig-align="center" height="800px"}
+
+## More Examples of Spatial Data Visualization in R
+
+![](img/SCR-20260604-heiw.png){fig-align="center" height="800px"}
+
+## More Examples of Spatial Data Visualization in R
+
+![](img/SCR-20260604-hevo.png){fig-align="center" height="800px"}
+
+## More Examples of Spatial Data Visualization in R
+
+![](img/SCR-20260604-hfgl.jpeg){fig-align="center" height="800px"}
+
+# Wrap Up {background-color="#1b365d" color="white"}
+
+## What We Covered
+
+::: {.nonincremental}
+1. **Mapping basics**: vector vs. raster data, coordinate reference systems, map types
+2. **ggplot2 maps**: `tigris` for boundaries, `geom_sf()`, projections, color scales, choropleth maps
+3. **Census data**: `tidycensus` with geometry, counties to tracts to towns, Connecticut's planning regions, classification breaks, side-by-side map comparison
+4. **Point data and GIS operations**: `st_as_sf()`, categorical styling, spatial joins, counts vs. rates, buffer analysis, heatmaps
+:::
+
+
+## Thank You
+
+**Andrew Van Leuven**
+University of Vermont
+
+[andrew.vanleuven@uvm.edu](mailto:andrew.vanleuven@uvm.edu)
+
+[https://andrewvanleuven.com](https://andrewvanleuven.com)
+
+. . .
+
+**Questions?**
+
+::: {.notes}
+Thank Jeff and the NEPPC team.
+:::
