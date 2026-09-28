@@ -413,95 +413,25 @@
     "text": "Rent Burden Is Climbing Again\n\n\n\nmap\n\n\n\nThe share of renters paying 30% or more of their income fell for most of the 2010s, then reversed after 2019. This post looks at where, and by how much.\n\n\n\n\n\nSep 8, 2026\n\n\nAndrew J. Van Leuven\n\n\n\n\n\n\n\n\n\n\n\n\nMapping Golf Courses Across the United States\n\n\n\nmap\n\n\n\nA first look at where the country’s golf courses are located, by count, per capita, and as point data.\n\n\n\n\n\nJul 3, 2026\n\n\nAndrew J. Van Leuven, Trey Malone\n\n\n\n\n\n\n\n\n\n\n\n\nPutting Farm Credit Branches on the Map\n\n\n\nmap\n\n\n\nA look at where Farm Credit branches are located across the country.\n\n\n\n\n\nMay 13, 2026\n\n\nAndrew J. Van Leuven\n\n\n\n\n\n\n\n\n\n\n\n\nThe 2025 County Population Data Is Out. Here’s What It Shows.\n\n\n\nmap\n\n\n\nMaking sense of the latest county-level census data, including growth, decline, and migration.\n\n\n\n\n\nMar 26, 2026\n\n\nAndrew J. Van Leuven\n\n\n\n\n\n\n\n\n\n\n\n\nWelcome to MapDork\n\n\n\nmap\n\n\n\n\n\n\n\n\n\nDec 31, 2025\n\n\nAndrew J. Van Leuven\n\n\n\n\n\nNo matching items"
   },
   {
-    "objectID": "posts/05_2026_farmcredit/index.html",
-    "href": "posts/05_2026_farmcredit/index.html",
-    "title": "Putting Farm Credit Branches on the Map",
+    "objectID": "posts/03_2026_popest/index.html",
+    "href": "posts/03_2026_popest/index.html",
+    "title": "The 2025 County Population Data Is Out. Here’s What It Shows.",
     "section": "",
-    "text": "Photo by Taylor Siebert on Unsplash.\nThe Farm Credit System (FCS) is a nationwide network of borrower-owned lending cooperatives created by Congress in 1916 to ensure that farmers, ranchers, and rural residents have reliable access to credit.1 Today the FCS operates through roughly 60 regional lenders, each serving a defined geographic territory.2 As of 2021, the system held 45 percent of all U.S. farm sector debt, more than any other lender category in the country.3 The whole network is regulated and examined by the Farm Credit Administration (FCA), a federal agency established “to ensure that Farm Credit System institutions…are safe, sound, and dependable sources of credit.”4\nFair warning before diving in: I am a regional economist and not an ag finance scholar! My interest in Farm Credit grows out of some ongoing work on “bank deserts” and the downstream economic consequences that follow. In that research, we have tried to incorporate credit unions and Farm Credit associations alongside FDIC-regulated branches. The problem is that unlike FDIC and NCUA data, which are freely available and well-structured, the geographic locations of Farm Credit branches and headquarters are surprisingly difficult to pin down.\nBack in 2022, I cobbled together a time-consuming method to collect Farm Credit branch addresses, state by state. That approach worked out okay, but it isn’t something I would care to repeat. As we continue building out our research on brick-and-mortar lending access,5 I wanted a cleaner, more reproducible pipeline. And with the assistance of Claude Code, I built one!\nI shared an early draft of this post with Jennifer Ifft, Kevin Kim, Joe Parcell, and Alice Roach—agricultural economists who each know far more about the Farm Credit System than I do—and their feedback sharpened the text and directly informed the What’s Next section below. I am grateful for their time and generosity."
+    "text": "Today marks the release of the latest batch of data from the U.S. Census Bureau: the 2025 County Population Totals and Components of Change. Below is a collection of a few interactive maps that visualize changes that have taken place since last year, as well as a quick guide (including code snippets) for how to load, clean, and map the data."
   },
   {
-    "objectID": "posts/05_2026_farmcredit/index.html#mapping-the-farm-credit-system",
-    "href": "posts/05_2026_farmcredit/index.html#mapping-the-farm-credit-system",
-    "title": "Putting Farm Credit Branches on the Map",
-    "section": "Mapping the Farm Credit System",
-    "text": "Mapping the Farm Credit System\nBranch office locations were scraped from the Farm Credit “Find a Lender” tool, which enables a county-level lender search. To get complete national coverage, I queried every county in every state and deduplicated the results. Headquarters addresses came from a separate source: the FCA Public Directory, which lists every chartered institution along with its official address. I scraped the detail page for each institution, parsed the address into its component fields, and fuzzy-joined the results to the Farm Credit organization names to produce a unified dataset of branch and headquarters locations across the country.\nThe map below plots every Farm Credit branch and headquarters location in the United States.6 Click the legend to toggle between location types (branch vs. HQ), hover over any point for name and address details, and use the buttons below to download the full dataset in CSV or GeoJSON format.\n\n\n\n\n\n\n\nDownload CSV Download GeoJSON\n\n\nMaps & Data by State\nUse the dropdown to filter by one or more states. The map, markers, and table below are all linked, so selecting a state updates everything at once. You can also draw a bounding box directly on the map using the rectangular selection tool in the upper-left corner. The sortable table lists every branch and headquarters location for the selected states, and you can download the filtered results as a CSV using the button below the table.\n\n\n\n\nSelect state(s):\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n Download CSV\n\n\n\n\n\nMaps & Data by Institution Name\nUse the dropdown below to filter by institution name, letting you see the full footprint of a specific lender, compare two associations side by side, or just figure out which organization serves a county you care about. Like the state view above, the map and table stay in sync as you make selections.\n\n\n\n\nSelect organization(s):\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n Download CSV"
+    "objectID": "posts/03_2026_popest/index.html#components-of-growth-and-decline",
+    "href": "posts/03_2026_popest/index.html#components-of-growth-and-decline",
+    "title": "The 2025 County Population Data Is Out. Here’s What It Shows.",
+    "section": "Components of Growth and Decline",
+    "text": "Components of Growth and Decline\nNot all population growth looks the same. A county can be growing because it has more births than deaths, because people are moving in, or—ideally—both. Conversely, decline can stem from negative natural change (more deaths than births), outmigration, or both at once. The map below classifies every U.S. county into one of four categories based on its 2024–25 natural change and net migration:\n\n\n\n\n\n\n\n\n\nGrowth Type\nNatural Change\nNet Migration\nWhat it means\n\n\n\n\nGrowing Both Ways\nPositive\nPositive\nBirths exceed deaths and people are moving in\n\n\nMigration-Dependent\nNegative\nPositive\nMore deaths than births, but in-migration offsets the loss\n\n\nBirth-Dependent\nPositive\nNegative\nNatural increase keeps the county growing despite net outmigration\n\n\nDeclining Both Ways\nNegative\nNegative\nFewer births than deaths and net outmigration—the double squeeze\n\n\n\n\n\n\n\n\n\nPerhaps the most striking takeaway from this map is just how spatially mixed the picture is. Even in states with strong overall population growth—Texas, Florida, the Carolinas—you’ll find pockets of birth-dependent or declining counties alongside booming ones. And in states often written off as uniformly shrinking, migration is quietly propping up growth in college towns, retirement destinations, and rural amenity counties. In general, county data catches nuance that state-level summaries often miss.\nPlease feel free to share these maps with friends and colleagues. If you would like a particular map or data point, I am stretched pretty thin until the end of the semester but it’s still worth a try to email me at andrew.vanleuven@uvm.edu with any questions you might have."
   },
   {
-    "objectID": "posts/05_2026_farmcredit/index.html#whats-next",
-    "href": "posts/05_2026_farmcredit/index.html#whats-next",
-    "title": "Putting Farm Credit Branches on the Map",
-    "section": "What’s Next",
-    "text": "What’s Next\nSeveral directions worth exploring came out of the reviewer feedback.\nCounty service territories. Each Farm Credit lender has an officially designated set of counties where it is authorized to originate loans. The FCA Public Directory lists these territories for every institution, and mapping them would reveal something the branch-location map cannot: where multiple ACAs hold overlapping authority and compete for the same borrowers, versus where a single lender operates without competition. There is an important nuance here, though. As Joe noted, county lines are becoming a less reliable proxy for actual service area; if a borrower initiates contact, a lender can legally service that customer anywhere in the US.\nInstitutional complexity. The current map treats all branches as interchangeable, but the underlying institutional landscape is more varied than it appears. Making that structure legible on a map is a genuine challenge: with roughly 55 associations, color alone cannot do the work, and even a well-designed association-level visualization would require careful handling of entities that appear independent on paper but operate as one. Farm Credit Services of America, Frontier Farm Credit, and AgCountry share a single board and leadership team; their Manhattan, KS and Fargo, ND offices function as branches in practice, even though the FCA classifies them as headquarters. A different, less consolidated arrangement exists under AgVantis, which pools back-office services across six associations without yet merging governance.\nBranch granularity and map density. Jenny pointed out that not all “branches” are equivalent: in Kansas, some locations are outposts, open only a few days a week, which creates a different access picture than a full-service branch. It may be possible to recover this distinction from the FCA web tool. She also noted that the size of the plotted points gives an impression of a denser network than actually exists; overlaying county boundaries would help ground the map in the vast rural territories each office is meant to serve."
-  },
-  {
-    "objectID": "posts/05_2026_farmcredit/index.html#under-the-hood",
-    "href": "posts/05_2026_farmcredit/index.html#under-the-hood",
-    "title": "Putting Farm Credit Branches on the Map",
-    "section": "Under the Hood",
-    "text": "Under the Hood\nThe R script below handles everything: scraping the Farm Credit lender directory county by county, supplementing with FCA-sourced headquarters addresses, geocoding all locations via the Mapbox API, and producing the GeoJSON and CSV files used in the maps above. If you run it yourself, please leave the built-in request throttle in place; it pauses between batches to avoid overloading the servers.\n\nR Script"
-  },
-  {
-    "objectID": "posts/05_2026_farmcredit/index.html#footnotes",
-    "href": "posts/05_2026_farmcredit/index.html#footnotes",
-    "title": "Putting Farm Credit Branches on the Map",
+    "objectID": "posts/03_2026_popest/index.html#footnotes",
+    "href": "posts/03_2026_popest/index.html#footnotes",
+    "title": "The 2025 County Population Data Is Out. Here’s What It Shows.",
     "section": "Footnotes",
-    "text": "Footnotes\n\n\nHutchins, J. (2023). The US farm credit system and agricultural development: Evidence from an early expansion, 1920–1940. American Journal of Agricultural Economics, 105(1), 3-26.  Turvey, C. G., Carduner, A., & Ifft, J. (2021). Market microstructure and the historical relationship between the US farm credit system, farm service agency and commercial bank lending. Agricultural Finance Review, 81(3), 360-385.↩︎\nThe system is also supported by a handful of funding banks that provide loanable funds to the associations within their districts. For a more complete primer on FCS structure, see Palange-Thomas, K., Ifft, J., Parcell, J., & Roach, A. (2024). America’s Largest Ag Lender: A Primer on the Farm Credit System. Rural and Farm Finance Policy Analysis Center.↩︎\nSubedi, D., & Giri, A. K. (2024). Debt Use by U.S. Farm Businesses, 2012–2021. Economic Information Bulletin No. EIB-273. U.S. Department of Agriculture, Economic Research Service.↩︎\nFarm Credit Administration. About FCA. U.S. Government Agency.↩︎\nBy “we” I am referring to myself, Tessa Conroy, Dayton Lambert, and Kelsey Thomas. The follow-up to our paper on bank deserts is called Bank Branch Concentration and Regional Small Business Lending and will be ready to share soon. Rounding out the trio, our final paper will take aim at causality, estimating how bank branch closures affect new business formation (or the lack thereof) in affected communities.↩︎\nHawaii’s two Farm Credit branches are included…you just have to zoom out to find them. I did not find any Alaskan branches in the Farm Credit lender directory.↩︎"
-  },
-  {
-    "objectID": "posts/welcome/index.html",
-    "href": "posts/welcome/index.html",
-    "title": "Welcome to MapDork",
-    "section": "",
-    "text": "This site is for “under the hood” details on maps I publish on my substack page. Below is some further detail on my “Kountry” restaurant map."
-  },
-  {
-    "objectID": "posts/welcome/index.html#interactive-map",
-    "href": "posts/welcome/index.html#interactive-map",
-    "title": "Welcome to MapDork",
-    "section": "Interactive map",
-    "text": "Interactive map"
-  },
-  {
-    "objectID": "posts/welcome/index.html#code-for-ggplot2-map",
-    "href": "posts/welcome/index.html#code-for-ggplot2-map",
-    "title": "Welcome to MapDork",
-    "section": "Code for ggplot2 map",
-    "text": "Code for ggplot2 map\nThis code aggregates business locations into H3 hexagons at resolution 3 (approximately 4,800 square miles each), counts the number of establishments per hexagon, and clips the results to the contiguous United States. The ggplot2 visualization uses an Albers Equal Area projection and a yellow-green color scale to show the spatial distribution of businesses with “Kountry” in their name.\nI use data from the YourEconomy Time Series (YTS), which covers all U.S. business establishments from 1998 to 2025. For legal reasons—i.e., it’s their data, not mine—that data is not provided in this repository.\n\nlibrary(arrow)\nlibrary(tidyverse)\nlibrary(janitor)\nlibrary(sf)\nlibrary(h3jsr)\nlibrary(tigris)\nlibrary(mapgl)\n\n# Contiguous 48 states\nstates &lt;- states(cb = TRUE, resolution = '20m') |&gt;\n  filter(!STUSPS %in% c(\"AK\", \"HI\") & STATEFP &lt; 60)\n\nytsdb &lt;- open_dataset('data/yts')\ndf &lt;- ytsdb |&gt;\n  filter(year %in% c(2021:2025), str_detect(tolower(company), 'kountry')) |&gt;\n  collect() |&gt;\n  filter(state != 'HI' & state != 'AK')\n\n# Clean and prepare spatial data\ndsf &lt;- df |&gt;\n  mutate(longitude = ifelse(longitude &gt; 0, longitude * -1, longitude)) |&gt;\n  st_as_sf(coords = c('longitude', 'latitude'), crs = 4326, remove = FALSE) |&gt;\n  st_transform(6350) |&gt; # Transform to Albers\n  slice(1, .by = id)\n\n# H3 requires WGS84, so transform back temporarily\ndsf &lt;- dsf |&gt;\n  mutate(h3_index = point_to_cell(st_transform(geometry, 4326), res = 3))\n\n# Count occurrences per hexagon\nhex_counts &lt;- dsf |&gt;\n  st_drop_geometry() |&gt;\n  count(h3_index, name = \"count\")\n\n# Convert H3 indices to polygons\nhex_sf &lt;- hex_counts |&gt;\n  mutate(geometry = cell_to_polygon(h3_index)) |&gt;\n  st_as_sf(crs = 4326)\n\nstates &lt;- states |&gt; st_transform(6350) |&gt; select(st = STUSPS)\nhex_sf &lt;- hex_sf |&gt; st_transform(6350) |&gt; st_intersection(states)\n\nggplot() +\n  geom_sf(data = states, fill = '#FFFFE5', color = NA) +\n  geom_sf(data = hex_sf, aes(fill = count), color = NA) +\n  geom_sf(data = states, fill = NA, color = \"black\", linewidth = .15) +\n  scale_fill_distiller(\n    palette = 'YlGn',\n    direction = 1,\n    name = 'Count',\n    limits = c(0, 12)\n  ) +\n  theme_void(base_family = 'Red Hat Display', base_size = 14) +\n  labs(\n    title = \"Density of Business Establishments with 'Kountry' in the Name\",\n    subtitle = '(Each Hexagon ≈ 4,800 square miles)',\n    caption = '\\nSource: YourEconomy Time Series, 2025    \\n'\n  ) +\n  theme(\n    plot.title = element_text(face = \"bold\", hjust = 0.5),\n    plot.subtitle = element_text(face = \"italic\", hjust = 0.5),\n    legend.title = element_text(face = \"bold\", hjust = 0.5),\n    legend.position = 'bottom'\n  ) +\n  guides(\n    fill = guide_colourbar(\n      barheight = 0.5,\n      barwidth = 12,\n      title.position = \"top\"\n    )\n  )"
-  },
-  {
-    "objectID": "posts/07_2026_golf/index.html",
-    "href": "posts/07_2026_golf/index.html",
-    "title": "Mapping Golf Courses Across the United States",
-    "section": "",
-    "text": "Draft shell. No editorializing yet.\nThis post maps golf courses across the United States. The underlying point data come from a POI Factory dataset of golf-course locations, which we cleaned, geocoded to counties, and joined to 2020 Census population counts. The prep_golf_data.R script handles all of that and writes the two GeoJSON files used below.\nEvery map has an All / Public / Private toggle in the top-left. “Public” here means publicly accessible play (daily-fee, municipal, and semi-private courses); “Private” means members-only clubs.\nAcross the full dataset there are 16,263 golf courses (NA public, NA private) spread across 2,856 counties."
-  },
-  {
-    "objectID": "posts/07_2026_golf/index.html#count-by-county",
-    "href": "posts/07_2026_golf/index.html#count-by-county",
-    "title": "Mapping Golf Courses Across the United States",
-    "section": "Count by County",
-    "text": "Count by County\nThe raw count of golf courses in each county. The color scale tops out at 30 courses (any county above that shows the darkest shade)."
-  },
-  {
-    "objectID": "posts/07_2026_golf/index.html#courses-per-capita",
-    "href": "posts/07_2026_golf/index.html#courses-per-capita",
-    "title": "Mapping Golf Courses Across the United States",
-    "section": "Courses per Capita",
-    "text": "Courses per Capita\nGolf courses per 100,000 residents, using total population from the 2020 Census PL 94-171 redistricting file (via tidycensus). Rather than dropping small-population counties, the color scale is capped at 50 courses per 100k, so a handful of tiny counties with extreme rates don’t blow out the scale."
-  },
-  {
-    "objectID": "posts/07_2026_golf/index.html#courses-as-points",
-    "href": "posts/07_2026_golf/index.html#courses-as-points",
-    "title": "Mapping Golf Courses Across the United States",
-    "section": "Courses as Points",
-    "text": "Courses as Points\nFollowing Kyle Walker’s mapgl dots post, the same courses are shown three ways: as individual points, as clusters, and as a heatmap.\n\nIndividual points\n\n\n\n\n\n\n\n\nClusters\n\n\n\n\n\n\n\n\nHeatmap"
-  },
-  {
-    "objectID": "posts/07_2026_golf/index.html#data",
-    "href": "posts/07_2026_golf/index.html#data",
-    "title": "Mapping Golf Courses Across the United States",
-    "section": "Data",
-    "text": "Data\nDownload CSV Download GeoJSON"
+    "text": "Footnotes\n\n\nMuch of what makes working with U.S. Census data in R so approachable is owed to Dr. Kyle Walker. His packages—tidycensus, tigris, and mapgl—have become essential tools in the applied spatial data science community. If you work with U.S. demographic or geographic data in R, his work is worth exploring.↩︎"
   },
   {
     "objectID": "posts/09_2026_rent/index.html",
@@ -581,25 +511,501 @@
     "text": "Footnotes\n\n\nThe 30 percent threshold was codified by the Brooke Amendment, which capped public housing rents at 25 percent of income in 1969; Congress raised the figure to 30 percent in 1981. It is the definition behind HUD’s cost-burden programs, the Census Bureau’s own published cost-burden tables, and the annual State of the Nation’s Housing reports from Harvard’s Joint Center for Housing Studies. It is worth knowing that the number is a policy artifact rather than an empirical finding: it descends from an old rule of thumb that a week’s wages should cover a month’s rent.↩︎\nAlmost every county, anyway. Joining the two vintages on GEOID quietly drops those whose codes changed in between. Connecticut replaced its eight counties with nine planning regions in 2022 and so has no overlap at all, which is why the state is blank on every map here. Alaska also split Valdez-Cordova into Chugach and Copper River. That is nine counties lost on the 2019 side and eleven on the 2024 side. Puerto Rico’s 78 municipios are included throughout.↩︎\nBesag, J., York, J., & Mollié, A. (1991). Bayesian image restoration, with two applications in spatial statistics. Annals of the Institute of Statistical Mathematics, 43(1), 1-20. The same idea underpins the Census Bureau’s own small-area programs, SAIPE and SAHIE, which use the closely related Fay-Herriot model.↩︎"
   },
   {
-    "objectID": "posts/03_2026_popest/index.html",
-    "href": "posts/03_2026_popest/index.html",
-    "title": "The 2025 County Population Data Is Out. Here’s What It Shows.",
+    "objectID": "posts/07_2026_golf/index.html",
+    "href": "posts/07_2026_golf/index.html",
+    "title": "Mapping Golf Courses Across the United States",
     "section": "",
-    "text": "Today marks the release of the latest batch of data from the U.S. Census Bureau: the 2025 County Population Totals and Components of Change. Below is a collection of a few interactive maps that visualize changes that have taken place since last year, as well as a quick guide (including code snippets) for how to load, clean, and map the data."
+    "text": "Draft shell. No editorializing yet.\nThis post maps golf courses across the United States. The underlying point data come from a POI Factory dataset of golf-course locations, which we cleaned, geocoded to counties, and joined to 2020 Census population counts. The prep_golf_data.R script handles all of that and writes the two GeoJSON files used below.\nEvery map has an All / Public / Private toggle in the top-left. “Public” here means publicly accessible play (daily-fee, municipal, and semi-private courses); “Private” means members-only clubs.\nAcross the full dataset there are 16,263 golf courses (NA public, NA private) spread across 2,856 counties."
   },
   {
-    "objectID": "posts/03_2026_popest/index.html#components-of-growth-and-decline",
-    "href": "posts/03_2026_popest/index.html#components-of-growth-and-decline",
-    "title": "The 2025 County Population Data Is Out. Here’s What It Shows.",
-    "section": "Components of Growth and Decline",
-    "text": "Components of Growth and Decline\nNot all population growth looks the same. A county can be growing because it has more births than deaths, because people are moving in, or—ideally—both. Conversely, decline can stem from negative natural change (more deaths than births), outmigration, or both at once. The map below classifies every U.S. county into one of four categories based on its 2024–25 natural change and net migration:\n\n\n\n\n\n\n\n\n\nGrowth Type\nNatural Change\nNet Migration\nWhat it means\n\n\n\n\nGrowing Both Ways\nPositive\nPositive\nBirths exceed deaths and people are moving in\n\n\nMigration-Dependent\nNegative\nPositive\nMore deaths than births, but in-migration offsets the loss\n\n\nBirth-Dependent\nPositive\nNegative\nNatural increase keeps the county growing despite net outmigration\n\n\nDeclining Both Ways\nNegative\nNegative\nFewer births than deaths and net outmigration—the double squeeze\n\n\n\n\n\n\n\n\n\nPerhaps the most striking takeaway from this map is just how spatially mixed the picture is. Even in states with strong overall population growth—Texas, Florida, the Carolinas—you’ll find pockets of birth-dependent or declining counties alongside booming ones. And in states often written off as uniformly shrinking, migration is quietly propping up growth in college towns, retirement destinations, and rural amenity counties. In general, county data catches nuance that state-level summaries often miss.\nPlease feel free to share these maps with friends and colleagues. If you would like a particular map or data point, I am stretched pretty thin until the end of the semester but it’s still worth a try to email me at andrew.vanleuven@uvm.edu with any questions you might have."
+    "objectID": "posts/07_2026_golf/index.html#count-by-county",
+    "href": "posts/07_2026_golf/index.html#count-by-county",
+    "title": "Mapping Golf Courses Across the United States",
+    "section": "Count by County",
+    "text": "Count by County\nThe raw count of golf courses in each county. The color scale tops out at 30 courses (any county above that shows the darkest shade)."
   },
   {
-    "objectID": "posts/03_2026_popest/index.html#footnotes",
-    "href": "posts/03_2026_popest/index.html#footnotes",
-    "title": "The 2025 County Population Data Is Out. Here’s What It Shows.",
+    "objectID": "posts/07_2026_golf/index.html#courses-per-capita",
+    "href": "posts/07_2026_golf/index.html#courses-per-capita",
+    "title": "Mapping Golf Courses Across the United States",
+    "section": "Courses per Capita",
+    "text": "Courses per Capita\nGolf courses per 100,000 residents, using total population from the 2020 Census PL 94-171 redistricting file (via tidycensus). Rather than dropping small-population counties, the color scale is capped at 50 courses per 100k, so a handful of tiny counties with extreme rates don’t blow out the scale."
+  },
+  {
+    "objectID": "posts/07_2026_golf/index.html#courses-as-points",
+    "href": "posts/07_2026_golf/index.html#courses-as-points",
+    "title": "Mapping Golf Courses Across the United States",
+    "section": "Courses as Points",
+    "text": "Courses as Points\nFollowing Kyle Walker’s mapgl dots post, the same courses are shown three ways: as individual points, as clusters, and as a heatmap.\n\nIndividual points\n\n\n\n\n\n\n\n\nClusters\n\n\n\n\n\n\n\n\nHeatmap"
+  },
+  {
+    "objectID": "posts/07_2026_golf/index.html#data",
+    "href": "posts/07_2026_golf/index.html#data",
+    "title": "Mapping Golf Courses Across the United States",
+    "section": "Data",
+    "text": "Data\nDownload CSV Download GeoJSON"
+  },
+  {
+    "objectID": "posts/welcome/index.html",
+    "href": "posts/welcome/index.html",
+    "title": "Welcome to MapDork",
+    "section": "",
+    "text": "This site is for “under the hood” details on maps I publish on my substack page. Below is some further detail on my “Kountry” restaurant map."
+  },
+  {
+    "objectID": "posts/welcome/index.html#interactive-map",
+    "href": "posts/welcome/index.html#interactive-map",
+    "title": "Welcome to MapDork",
+    "section": "Interactive map",
+    "text": "Interactive map"
+  },
+  {
+    "objectID": "posts/welcome/index.html#code-for-ggplot2-map",
+    "href": "posts/welcome/index.html#code-for-ggplot2-map",
+    "title": "Welcome to MapDork",
+    "section": "Code for ggplot2 map",
+    "text": "Code for ggplot2 map\nThis code aggregates business locations into H3 hexagons at resolution 3 (approximately 4,800 square miles each), counts the number of establishments per hexagon, and clips the results to the contiguous United States. The ggplot2 visualization uses an Albers Equal Area projection and a yellow-green color scale to show the spatial distribution of businesses with “Kountry” in their name.\nI use data from the YourEconomy Time Series (YTS), which covers all U.S. business establishments from 1998 to 2025. For legal reasons—i.e., it’s their data, not mine—that data is not provided in this repository.\n\nlibrary(arrow)\nlibrary(tidyverse)\nlibrary(janitor)\nlibrary(sf)\nlibrary(h3jsr)\nlibrary(tigris)\nlibrary(mapgl)\n\n# Contiguous 48 states\nstates &lt;- states(cb = TRUE, resolution = '20m') |&gt;\n  filter(!STUSPS %in% c(\"AK\", \"HI\") & STATEFP &lt; 60)\n\nytsdb &lt;- open_dataset('data/yts')\ndf &lt;- ytsdb |&gt;\n  filter(year %in% c(2021:2025), str_detect(tolower(company), 'kountry')) |&gt;\n  collect() |&gt;\n  filter(state != 'HI' & state != 'AK')\n\n# Clean and prepare spatial data\ndsf &lt;- df |&gt;\n  mutate(longitude = ifelse(longitude &gt; 0, longitude * -1, longitude)) |&gt;\n  st_as_sf(coords = c('longitude', 'latitude'), crs = 4326, remove = FALSE) |&gt;\n  st_transform(6350) |&gt; # Transform to Albers\n  slice(1, .by = id)\n\n# H3 requires WGS84, so transform back temporarily\ndsf &lt;- dsf |&gt;\n  mutate(h3_index = point_to_cell(st_transform(geometry, 4326), res = 3))\n\n# Count occurrences per hexagon\nhex_counts &lt;- dsf |&gt;\n  st_drop_geometry() |&gt;\n  count(h3_index, name = \"count\")\n\n# Convert H3 indices to polygons\nhex_sf &lt;- hex_counts |&gt;\n  mutate(geometry = cell_to_polygon(h3_index)) |&gt;\n  st_as_sf(crs = 4326)\n\nstates &lt;- states |&gt; st_transform(6350) |&gt; select(st = STUSPS)\nhex_sf &lt;- hex_sf |&gt; st_transform(6350) |&gt; st_intersection(states)\n\nggplot() +\n  geom_sf(data = states, fill = '#FFFFE5', color = NA) +\n  geom_sf(data = hex_sf, aes(fill = count), color = NA) +\n  geom_sf(data = states, fill = NA, color = \"black\", linewidth = .15) +\n  scale_fill_distiller(\n    palette = 'YlGn',\n    direction = 1,\n    name = 'Count',\n    limits = c(0, 12)\n  ) +\n  theme_void(base_family = 'Red Hat Display', base_size = 14) +\n  labs(\n    title = \"Density of Business Establishments with 'Kountry' in the Name\",\n    subtitle = '(Each Hexagon ≈ 4,800 square miles)',\n    caption = '\\nSource: YourEconomy Time Series, 2025    \\n'\n  ) +\n  theme(\n    plot.title = element_text(face = \"bold\", hjust = 0.5),\n    plot.subtitle = element_text(face = \"italic\", hjust = 0.5),\n    legend.title = element_text(face = \"bold\", hjust = 0.5),\n    legend.position = 'bottom'\n  ) +\n  guides(\n    fill = guide_colourbar(\n      barheight = 0.5,\n      barwidth = 12,\n      title.position = \"top\"\n    )\n  )"
+  },
+  {
+    "objectID": "posts/05_2026_farmcredit/index.html",
+    "href": "posts/05_2026_farmcredit/index.html",
+    "title": "Putting Farm Credit Branches on the Map",
+    "section": "",
+    "text": "Photo by Taylor Siebert on Unsplash.\nThe Farm Credit System (FCS) is a nationwide network of borrower-owned lending cooperatives created by Congress in 1916 to ensure that farmers, ranchers, and rural residents have reliable access to credit.1 Today the FCS operates through roughly 60 regional lenders, each serving a defined geographic territory.2 As of 2021, the system held 45 percent of all U.S. farm sector debt, more than any other lender category in the country.3 The whole network is regulated and examined by the Farm Credit Administration (FCA), a federal agency established “to ensure that Farm Credit System institutions…are safe, sound, and dependable sources of credit.”4\nFair warning before diving in: I am a regional economist and not an ag finance scholar! My interest in Farm Credit grows out of some ongoing work on “bank deserts” and the downstream economic consequences that follow. In that research, we have tried to incorporate credit unions and Farm Credit associations alongside FDIC-regulated branches. The problem is that unlike FDIC and NCUA data, which are freely available and well-structured, the geographic locations of Farm Credit branches and headquarters are surprisingly difficult to pin down.\nBack in 2022, I cobbled together a time-consuming method to collect Farm Credit branch addresses, state by state. That approach worked out okay, but it isn’t something I would care to repeat. As we continue building out our research on brick-and-mortar lending access,5 I wanted a cleaner, more reproducible pipeline. And with the assistance of Claude Code, I built one!\nI shared an early draft of this post with Jennifer Ifft, Kevin Kim, Joe Parcell, and Alice Roach—agricultural economists who each know far more about the Farm Credit System than I do—and their feedback sharpened the text and directly informed the What’s Next section below. I am grateful for their time and generosity."
+  },
+  {
+    "objectID": "posts/05_2026_farmcredit/index.html#mapping-the-farm-credit-system",
+    "href": "posts/05_2026_farmcredit/index.html#mapping-the-farm-credit-system",
+    "title": "Putting Farm Credit Branches on the Map",
+    "section": "Mapping the Farm Credit System",
+    "text": "Mapping the Farm Credit System\nBranch office locations were scraped from the Farm Credit “Find a Lender” tool, which enables a county-level lender search. To get complete national coverage, I queried every county in every state and deduplicated the results. Headquarters addresses came from a separate source: the FCA Public Directory, which lists every chartered institution along with its official address. I scraped the detail page for each institution, parsed the address into its component fields, and fuzzy-joined the results to the Farm Credit organization names to produce a unified dataset of branch and headquarters locations across the country.\nThe map below plots every Farm Credit branch and headquarters location in the United States.6 Click the legend to toggle between location types (branch vs. HQ), hover over any point for name and address details, and use the buttons below to download the full dataset in CSV or GeoJSON format.\n\n\n\n\n\n\n\nDownload CSV Download GeoJSON\n\n\nMaps & Data by State\nUse the dropdown to filter by one or more states. The map, markers, and table below are all linked, so selecting a state updates everything at once. You can also draw a bounding box directly on the map using the rectangular selection tool in the upper-left corner. The sortable table lists every branch and headquarters location for the selected states, and you can download the filtered results as a CSV using the button below the table.\n\n\n\n\nSelect state(s):\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n Download CSV\n\n\n\n\n\nMaps & Data by Institution Name\nUse the dropdown below to filter by institution name, letting you see the full footprint of a specific lender, compare two associations side by side, or just figure out which organization serves a county you care about. Like the state view above, the map and table stay in sync as you make selections.\n\n\n\n\nSelect organization(s):\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n Download CSV"
+  },
+  {
+    "objectID": "posts/05_2026_farmcredit/index.html#whats-next",
+    "href": "posts/05_2026_farmcredit/index.html#whats-next",
+    "title": "Putting Farm Credit Branches on the Map",
+    "section": "What’s Next",
+    "text": "What’s Next\nSeveral directions worth exploring came out of the reviewer feedback.\nCounty service territories. Each Farm Credit lender has an officially designated set of counties where it is authorized to originate loans. The FCA Public Directory lists these territories for every institution, and mapping them would reveal something the branch-location map cannot: where multiple ACAs hold overlapping authority and compete for the same borrowers, versus where a single lender operates without competition. There is an important nuance here, though. As Joe noted, county lines are becoming a less reliable proxy for actual service area; if a borrower initiates contact, a lender can legally service that customer anywhere in the US.\nInstitutional complexity. The current map treats all branches as interchangeable, but the underlying institutional landscape is more varied than it appears. Making that structure legible on a map is a genuine challenge: with roughly 55 associations, color alone cannot do the work, and even a well-designed association-level visualization would require careful handling of entities that appear independent on paper but operate as one. Farm Credit Services of America, Frontier Farm Credit, and AgCountry share a single board and leadership team; their Manhattan, KS and Fargo, ND offices function as branches in practice, even though the FCA classifies them as headquarters. A different, less consolidated arrangement exists under AgVantis, which pools back-office services across six associations without yet merging governance.\nBranch granularity and map density. Jenny pointed out that not all “branches” are equivalent: in Kansas, some locations are outposts, open only a few days a week, which creates a different access picture than a full-service branch. It may be possible to recover this distinction from the FCA web tool. She also noted that the size of the plotted points gives an impression of a denser network than actually exists; overlaying county boundaries would help ground the map in the vast rural territories each office is meant to serve."
+  },
+  {
+    "objectID": "posts/05_2026_farmcredit/index.html#under-the-hood",
+    "href": "posts/05_2026_farmcredit/index.html#under-the-hood",
+    "title": "Putting Farm Credit Branches on the Map",
+    "section": "Under the Hood",
+    "text": "Under the Hood\nThe R script below handles everything: scraping the Farm Credit lender directory county by county, supplementing with FCA-sourced headquarters addresses, geocoding all locations via the Mapbox API, and producing the GeoJSON and CSV files used in the maps above. If you run it yourself, please leave the built-in request throttle in place; it pauses between batches to avoid overloading the servers.\n\nR Script"
+  },
+  {
+    "objectID": "posts/05_2026_farmcredit/index.html#footnotes",
+    "href": "posts/05_2026_farmcredit/index.html#footnotes",
+    "title": "Putting Farm Credit Branches on the Map",
     "section": "Footnotes",
-    "text": "Footnotes\n\n\nMuch of what makes working with U.S. Census data in R so approachable is owed to Dr. Kyle Walker. His packages—tidycensus, tigris, and mapgl—have become essential tools in the applied spatial data science community. If you work with U.S. demographic or geographic data in R, his work is worth exploring.↩︎"
+    "text": "Footnotes\n\n\nHutchins, J. (2023). The US farm credit system and agricultural development: Evidence from an early expansion, 1920–1940. American Journal of Agricultural Economics, 105(1), 3-26.  Turvey, C. G., Carduner, A., & Ifft, J. (2021). Market microstructure and the historical relationship between the US farm credit system, farm service agency and commercial bank lending. Agricultural Finance Review, 81(3), 360-385.↩︎\nThe system is also supported by a handful of funding banks that provide loanable funds to the associations within their districts. For a more complete primer on FCS structure, see Palange-Thomas, K., Ifft, J., Parcell, J., & Roach, A. (2024). America’s Largest Ag Lender: A Primer on the Farm Credit System. Rural and Farm Finance Policy Analysis Center.↩︎\nSubedi, D., & Giri, A. K. (2024). Debt Use by U.S. Farm Businesses, 2012–2021. Economic Information Bulletin No. EIB-273. U.S. Department of Agriculture, Economic Research Service.↩︎\nFarm Credit Administration. About FCA. U.S. Government Agency.↩︎\nBy “we” I am referring to myself, Tessa Conroy, Dayton Lambert, and Kelsey Thomas. The follow-up to our paper on bank deserts is called Bank Branch Concentration and Regional Small Business Lending and will be ready to share soon. Rounding out the trio, our final paper will take aim at causality, estimating how bank branch closures affect new business formation (or the lack thereof) in affected communities.↩︎\nHawaii’s two Farm Credit branches are included…you just have to zoom out to find them. I did not find any Alaskan branches in the Farm Credit lender directory.↩︎"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#follow-along",
+    "href": "bostonfed_neppc/index.html#follow-along",
+    "title": "Introduction to Maps",
+    "section": "Follow Along",
+    "text": "Follow Along\nScan to download the R script used in today’s demo:\n\n\n\n\n\nGitHub Link: https://github.com/andrewvanleuven/andrewvanleuven.github.io/blob/main/bostonfed_neppc/demo_script.R"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#agenda",
+    "href": "bostonfed_neppc/index.html#agenda",
+    "title": "Introduction to Maps",
+    "section": "Agenda",
+    "text": "Agenda\n\nMapping basics\nMapping in ggplot2\nCensus data with tidycensus\nPoint data and basic GIS operations\n\n\nWelcome everyone. We have about 60 minutes together. We’ll do live demos along the way using demo_script.R – feel free to open it and follow along in RStudio. Questions at the end."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#packages-well-use-today",
+    "href": "bostonfed_neppc/index.html#packages-well-use-today",
+    "title": "Introduction to Maps",
+    "section": "Packages We’ll Use Today",
+    "text": "Packages We’ll Use Today\ninstall.packages(c(\n  \"tidyverse\",   # data manipulation + ggplot2\n  \"sf\",          # spatial data in R\n  \"tigris\",      # US Census boundary files\n  \"tidycensus\",  # Census + ACS data with geometry\n  \"mapgl\",       # interactive web maps\n  \"rmapshaper\",  # simplifying boundaries for web maps\n  \"classInt\",    # natural breaks for color scales\n  \"RColorBrewer\",# color palettes\n  \"patchwork\"    # side-by-side ggplots\n))"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#what-is-gis",
+    "href": "bostonfed_neppc/index.html#what-is-gis",
+    "title": "Introduction to Maps",
+    "section": "What Is GIS?",
+    "text": "What Is GIS?\nGeographic Information Systems = data + location\n\nAny dataset with a spatial component can be put on a map\nRegional economics is inherently spatial: labor markets, commuting sheds, housing markets, municipal finance\nMaps reveal patterns that tables and charts simply cannot\n\n\nToday’s goal: get you from zero to a working map pipeline in R\n\nGIS has historically required specialized software (ArcGIS, QGIS). R has changed that dramatically. You can do most of what you’d do in ArcGIS from a .R script."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#types-of-spatial-data",
+    "href": "bostonfed_neppc/index.html#types-of-spatial-data",
+    "title": "Introduction to Maps",
+    "section": "Types of Spatial Data",
+    "text": "Types of Spatial Data\n\n\nVector data (what we’ll use today)\n\n\n\nType\nExamples\n\n\n\n\nPoints\nemployers, schools, stores, transit stops\n\n\nLines\nroads, rivers, rail corridors\n\n\nPolygons\ntowns, counties, states, tracts\n\n\n\n\nRaster data (not today)\n\nA grid of cells, like a photo\nElevation, land cover, satellite imagery\nTemperature, precipitation, and other climate variables\nHandled in R via terra / stars\n\n\n\nAlmost all the data you’ll encounter in regional economics is vector data. County- and town-level ACS stats map to polygons. Establishment locations map to points. Raster data comes up in remote sensing and climate work but we won’t need it today."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#what-lives-in-an-sf-object",
+    "href": "bostonfed_neppc/index.html#what-lives-in-an-sf-object",
+    "title": "Introduction to Maps",
+    "section": "What Lives in an sf Object?",
+    "text": "What Lives in an sf Object?\nAn sf data frame is just a regular data frame with one extra column: geometry\nSimple feature collection with 3,234 features\nGeometry type: MULTIPOLYGON\nCRS: NAD83 (EPSG:4269)\n\n   GEOID  NAME         STATEFP  ALAND        geometry\n1  01001  Autauga      01       1539602840   MULTIPOLYGON(...)\n2  01003  Baldwin      01       4117521611   MULTIPOLYGON(...)\n3  01005  Barbour      01       2291820706   MULTIPOLYGON(...)\n\nThe geometry column is a list of all the coordinate pairs (longitude, latitude) that define each shape. For a polygon, it’s every vertex. For a point, it’s just one.\n\nThis is the key insight that makes R spatial data so ergonomic. You don’t need to learn a new data model. filter(), mutate(), left_join() all work exactly as you’d expect."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#coordinate-reference-systems",
+    "href": "bostonfed_neppc/index.html#coordinate-reference-systems",
+    "title": "Introduction to Maps",
+    "section": "Coordinate Reference Systems",
+    "text": "Coordinate Reference Systems\nThe earth is round. Maps are flat. Something has to give.\nA CRS defines how 3D coordinates get projected onto a 2D surface.\n\nTwo CRS you’ll use constantly:\n\n\n\n\n\n\n\n\nCRS\nEPSG\nWhen you’ll see it\n\n\n\n\nWGS84\n4326\nGPS coordinates, GeoJSON files, web APIs, mapgl\n\n\nAlbers Equal Area\n5070\nThematic maps in ggplot2\n\n\n\n\n\nRule of thumb: store and share data in 4326. Project to 5070 for any static map of the contiguous US.\n\nThe most common beginner mistake is mixing CRS. If your layers don’t line up, 9 times out of 10 it’s a mismatch. sf will warn you but always check. You reproject with st_transform(your_data, 5070)."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#why-projections-matter",
+    "href": "bostonfed_neppc/index.html#why-projections-matter",
+    "title": "Introduction to Maps",
+    "section": "Why Projections Matter",
+    "text": "Why Projections Matter\n\n\n\n\n\n\n“Comparison of tangent and secant cylindrical, conic and azimuthal map projections” by cmglee et al., CC BY-SA 4.0, via Wikimedia Commons"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#types-of-maps",
+    "href": "bostonfed_neppc/index.html#types-of-maps",
+    "title": "Introduction to Maps",
+    "section": "Types of Maps",
+    "text": "Types of Maps\n\n\n\n\n\n\n\n\nChoropleth\n\n\n\n\n\n\n\nDot map\n\n\n\n\n\n\n\nProportional symbol\n\n\n\n\n\n\n\nReference\n\n\n\n\n\n\n\nChoropleth: areas shaded by value\nDot map: one dot per unit\nProportional symbol: symbol size = quantity\nReference: orientation / context"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#getting-boundary-data",
+    "href": "bostonfed_neppc/index.html#getting-boundary-data",
+    "title": "Introduction to Maps",
+    "section": "Getting Boundary Data",
+    "text": "Getting Boundary Data\n\nTIGER/Line files: the Census Bureau’s authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more\ntigris: an R package that downloads TIGER/Line files directly from the Census API and returns them as sf objects, ready to map\n\n\nstates_sf &lt;- states(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STUSPS %in% c(\"AK\", \"HI\", \"PR\", \"VI\", \"GU\", \"AS\", \"MP\"))\n\ncounties_sf &lt;- counties(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STATEFP %in% c(\"02\", \"15\", \"72\", \"78\", \"66\", \"60\", \"69\"))\n\n\ncb = TRUE: simplified cartographic boundary (better for maps)\nresolution = \"20m\": 1:20,000,000 scale (right for national maps)\nThe filter removes Alaska, Hawaii, and territories\n\n\ntigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#your-first-map",
+    "href": "bostonfed_neppc/index.html#your-first-map",
+    "title": "Introduction to Maps",
+    "section": "Your First Map",
+    "text": "Your First Map\n\nggplot(states_sf) +\n  geom_sf()\n\n\ngeom_sf() reads the geometry column and draws the shapes. But it looks flat and weird – let’s fix that."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#your-first-map-output",
+    "href": "bostonfed_neppc/index.html#your-first-map-output",
+    "title": "Introduction to Maps",
+    "section": "Your First Map",
+    "text": "Your First Map"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#applying-a-projection",
+    "href": "bostonfed_neppc/index.html#applying-a-projection",
+    "title": "Introduction to Maps",
+    "section": "Applying a Projection",
+    "text": "Applying a Projection\n\nggplot(states_sf) +\n  geom_sf() +\n  coord_sf(crs = 5070)\n\n\ncoord_sf() reprojects the visualization without modifying your data. This single line is the most impactful improvement you can make to a US national map."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#applying-a-projection-output",
+    "href": "bostonfed_neppc/index.html#applying-a-projection-output",
+    "title": "Introduction to Maps",
+    "section": "Applying a Projection",
+    "text": "Applying a Projection"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#styling",
+    "href": "bostonfed_neppc/index.html#styling",
+    "title": "Introduction to Maps",
+    "section": "Styling",
+    "text": "Styling\n\nggplot(states_sf) +\n  geom_sf(fill = \"dodgerblue\", color = \"white\", linewidth = 0.3) +\n  coord_sf(crs = 5070) +\n  theme_void()\n\n\ntheme_void() removes axes, gridlines, and background – almost always the right choice for a finished map."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#styling-output",
+    "href": "bostonfed_neppc/index.html#styling-output",
+    "title": "Introduction to Maps",
+    "section": "Styling",
+    "text": "Styling"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#zooming-in-new-england",
+    "href": "bostonfed_neppc/index.html#zooming-in-new-england",
+    "title": "Introduction to Maps",
+    "section": "Zooming In: New England",
+    "text": "Zooming In: New England\nAn sf object filters like any data frame, so a regional map is one filter() away.\n\nne_states &lt;- c(\"CT\", \"ME\", \"MA\", \"NH\", \"RI\", \"VT\")\n\nne_sf          &lt;- states_sf   %&gt;% filter(STUSPS %in% ne_states)\nne_counties_sf &lt;- counties_sf %&gt;% filter(STUSPS %in% ne_states)\n\n\nggplot() sets the map extent from the data, so the map zooms to New England on its own."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#real-data-lace",
+    "href": "bostonfed_neppc/index.html#real-data-lace",
+    "title": "Introduction to Maps",
+    "section": "Real Data: LACE",
+    "text": "Real Data: LACE\nNew from the Census Bureau: county-level estimates of households without air conditioning.\n\nlace &lt;- read_csv(\"https://www2.census.gov/programs-surveys/demo/datasets/lace/2023/LACE_23_County.csv\") %&gt;%\n  mutate(GEOID = paste0(STATE, COUNTY))\n\nlace_map &lt;- ne_counties_sf %&gt;%\n  left_join(lace, by = \"GEOID\")\n\nThis is the standard workflow: get boundaries from tigris, join your data on GEOID, map it.\n\nGEOID is the 5-character FIPS code: 2-digit state + 3-digit county, always zero-padded. This is the universal join key for any Census-derived county data. Northern New England has some of the lowest AC adoption in the country, which matters more every summer."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#building-the-map-incrementally",
+    "href": "bostonfed_neppc/index.html#building-the-map-incrementally",
+    "title": "Introduction to Maps",
+    "section": "Building the Map Incrementally",
+    "text": "Building the Map Incrementally\n\nggplot(lace_map) +\n  geom_sf(aes(fill = NO_AC_PE/100), color = \"white\", linewidth = 0.1) +\n  geom_sf(data = ne_sf, fill = NA, color = \"black\", linewidth = 0.3) +\n  coord_sf(crs = 5070) +\n  scale_fill_distiller(\n    palette = \"YlOrRd\", direction = 1,\n    labels = percent, name = \"Share without A/C\"\n  ) +\n  theme_void() +\n  theme(legend.position = \"right\",\n        plot.title = element_text(face = \"bold\", hjust = .5)) +\n  labs(title = \"Households without Air Conditioning by County (2023)\")\n\n\n\n[Live demo.] In demo_script.R, start with most of these arguments commented out. Uncomment one at a time so the audience can see what each piece contributes to the finished map."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#building-the-map-incrementally-output",
+    "href": "bostonfed_neppc/index.html#building-the-map-incrementally-output",
+    "title": "Introduction to Maps",
+    "section": "Building the Map Incrementally",
+    "text": "Building the Map Incrementally"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#color-scale-options",
+    "href": "bostonfed_neppc/index.html#color-scale-options",
+    "title": "Introduction to Maps",
+    "section": "Color Scale Options",
+    "text": "Color Scale Options\n\n# Sequential (one hue, light to dark)\nscale_fill_distiller(palette = \"YlOrRd\", direction = 1)\nscale_fill_viridis_c(option = \"rocket\")\n\n# Diverging (two hues, use when 0 means something)\nscale_fill_distiller(palette = \"RdBu\", direction = 1)\n\n# Right-skewed data: log-transform the scale\nscale_fill_viridis_c(trans = \"log10\", labels = scales::comma)\n\n\nAvoid rainbow palettes (rainbow(), jet). They are not perceptually uniform and create false visual boundaries in your data.\n\n\nColorBrewer (colorbrewer2.org) — designed by cartographer Cynthia Brewer, it provides rigorously tested sequential, diverging, and qualitative palettes optimized for maps. No need to reinvent the wheel; the cartographers already laid the groundwork."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#tidycensus",
+    "href": "bostonfed_neppc/index.html#tidycensus",
+    "title": "Introduction to Maps",
+    "section": "tidycensus",
+    "text": "tidycensus\ntidycensus pulls Census Bureau data directly into R, with geometry attached if you want it.\n\n# one-time setup -- free key at api.census.gov/data/key_signup.html\ncensus_api_key(\"YOUR_KEY_HERE\", install = TRUE)\n\nCovers: Decennial Census, ACS 1-year and 5-year, and more\n\nACS data is estimated, not a headcount. The smaller the geography, the larger the margin of error. A tract-level estimate has a much wider confidence interval than a county-level one, and small New England towns are noisier still."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#finding-variables",
+    "href": "bostonfed_neppc/index.html#finding-variables",
+    "title": "Introduction to Maps",
+    "section": "Finding Variables",
+    "text": "Finding Variables\n\nv24 &lt;- load_variables(2024, \"acs5\", cache = TRUE)\n\n\nv24 %&gt;%\n  filter(str_detect(concept, regex(\"heating fuel\", ignore_case = TRUE))) %&gt;%\n  select(name, label, concept)\n\n\n\n# A tibble: 34 × 3\n   name       label                                                      concept\n   &lt;chr&gt;      &lt;chr&gt;                                                      &lt;chr&gt;  \n 1 B25040_001 Estimate!!Total:                                           House …\n 2 B25040_002 Estimate!!Total:!!Utility gas                              House …\n 3 B25040_003 Estimate!!Total:!!Bottled or tank gas (propane, butane, e… House …\n 4 B25040_004 Estimate!!Total:!!Electricity                              House …\n 5 B25040_005 Estimate!!Total:!!Fuel oil, kerosene, etc.                 House …\n 6 B25040_006 Estimate!!Total:!!Coal or coke                             House …\n 7 B25040_007 Estimate!!Total:!!Wood                                     House …\n 8 B25040_008 Estimate!!Total:!!Solar energy                             House …\n 9 B25040_009 Estimate!!Total:!!Other fuel                               House …\n10 B25040_010 Estimate!!Total:!!No fuel used                             House …\n# ℹ 24 more rows\n\n\nThere are ~28,000 ACS 5-year variables. load_variables() + str_detect() is how you find what you need."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#pulling-heating-fuel-data-with-geometry",
+    "href": "bostonfed_neppc/index.html#pulling-heating-fuel-data-with-geometry",
+    "title": "Introduction to Maps",
+    "section": "Pulling Heating Fuel Data with Geometry",
+    "text": "Pulling Heating Fuel Data with Geometry\n\nheating_oil &lt;- get_acs(\n  geography = \"county\",\n  state     = ne_states,\n  variables = c(oil   = \"B25040_005\",\n                total = \"B25040_001\"),\n  year      = 2024,\n  geometry  = TRUE\n) %&gt;%\n  select(GEOID, NAME, variable, estimate) %&gt;%\n  pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n  mutate(oil_pct = oil / total)\n\ngeometry = TRUE is the killer feature: one call returns data and boundaries together.\n\nB25040_005 is “Fuel oil, kerosene, etc.” New England is the one region of the country where heating oil is still a mainstream fuel, which ties household budgets directly to global distillate prices every winter."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#heating-oil-dependence-by-county",
+    "href": "bostonfed_neppc/index.html#heating-oil-dependence-by-county",
+    "title": "Introduction to Maps",
+    "section": "Heating Oil Dependence by County",
+    "text": "Heating Oil Dependence by County\n\nggplot(heating_oil) +\n  geom_sf(aes(fill = oil_pct), color = \"white\", linewidth = 0.1) +\n  geom_sf(data = ne_sf, fill = NA, color = \"black\", linewidth = 0.3) +\n  coord_sf(crs = 5070) +\n  scale_fill_viridis_c(\n    name = \"Share of households\\nheating with fuel oil\",\n    labels = percent_format(accuracy = 1),\n    option = \"rocket\",\n    direction = -1\n  ) +\n  theme_void(base_family = \"Verdana\") +\n  theme(legend.title = element_text(face = \"bold\"),\n        plot.title = element_text(face = \"bold\", hjust = .5),\n        plot.subtitle = element_text(hjust = .5)) +\n  labs(title = \"Heating Oil Dependence by County\",\n       subtitle = \"2020-2024 5-year ACS Estimates\")"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#heating-oil-dependence-by-county-output",
+    "href": "bostonfed_neppc/index.html#heating-oil-dependence-by-county-output",
+    "title": "Introduction to Maps",
+    "section": "Heating Oil Dependence by County",
+    "text": "Heating Oil Dependence by County"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#going-smaller-census-tracts",
+    "href": "bostonfed_neppc/index.html#going-smaller-census-tracts",
+    "title": "Introduction to Maps",
+    "section": "Going Smaller: Census Tracts",
+    "text": "Going Smaller: Census Tracts\nChange geography = \"county\" to geography = \"tract\":\n\nget_acs(\n  geography = \"tract\", state = \"ME\",\n  variables = c(oil = \"B25040_005\", total = \"B25040_001\"),\n  year = 2024, geometry = TRUE\n) %&gt;%\n  select(GEOID, NAME, variable, estimate) %&gt;%\n  pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n  mutate(oil_pct = oil / total) %&gt;%\n  ggplot() +\n  geom_sf(aes(fill = oil_pct), color = NA) +\n  scale_fill_viridis_c(option = \"A\", direction = -1,\n                       name = \"Share heating\\nwith fuel oil\",\n                       labels = percent_format(accuracy = 1),\n                       na.value = \"grey90\") +\n  theme_void() +\n  labs(title = \"Heating Oil Dependence by Census Tract, Maine\",\n       subtitle = \"2020-2024 5-year ACS Estimates\")\n\n\n\nEverything is the same except geography and state. tidycensus supports county, tract, block group, place, county subdivision, ZCTA, and more. Portland and Bangor stand out as the places where natural gas service reaches."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#going-smaller-census-tracts-output",
+    "href": "bostonfed_neppc/index.html#going-smaller-census-tracts-output",
+    "title": "Introduction to Maps",
+    "section": "Going Smaller: Census Tracts",
+    "text": "Going Smaller: Census Tracts"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut",
+    "href": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut",
+    "title": "Introduction to Maps",
+    "section": "A New England Quirk: Connecticut",
+    "text": "A New England Quirk: Connecticut\nIn 2022 the Census Bureau replaced Connecticut’s 8 counties with 9 planning regions.\n\nct_2019 &lt;- counties(state = \"CT\", cb = TRUE, year = 2019)\nct_2024 &lt;- counties(state = \"CT\", cb = TRUE, year = 2024)\n\nct_map &lt;- function(x, title) {\n  ggplot(x) +\n    geom_sf(fill = \"#dfe7f2\", color = \"#1b365d\", linewidth = 0.6) +\n    geom_sf_text(aes(label = GEOID), size = 5) +\n    theme_void() +\n    labs(title = title)\n}\n\nct_map(ct_2019, \"2019: 8 counties\") + ct_map(ct_2024, \"2024: 9 planning regions\")\n\n\n\nThe boundaries and the GEOIDs changed (09001 → 09110–09190), so any county panel that spans 2022 breaks in Connecticut.\n\nMost economists find this out when a merge silently drops Connecticut. The Census Bureau publishes a crosswalk, but for a lot of work the better answer is to use towns, which did not change. That’s next."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut-output",
+    "href": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut-output",
+    "title": "Introduction to Maps",
+    "section": "A New England Quirk: Connecticut",
+    "text": "A New England Quirk: Connecticut"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#towns-county-subdivisions",
+    "href": "bostonfed_neppc/index.html#towns-county-subdivisions",
+    "title": "Introduction to Maps",
+    "section": "Towns: County Subdivisions",
+    "text": "Towns: County Subdivisions\nIn New England, towns are the unit that matters. Census calls them county subdivisions.\n\nwfh_towns &lt;- function(year, geometry = FALSE) {\n  map_dfr(ne_states, \\(st) get_acs(\n    geography = \"county subdivision\", state = st, year = year,\n    variables = c(wfh = \"B08301_021\", workers = \"B08301_001\"),\n    geometry = geometry\n  )) %&gt;%\n    select(GEOID, NAME, variable, estimate) %&gt;%\n    pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n    filter(workers &gt; 0) %&gt;%\n    mutate(wfh_pct = wfh / workers)\n}\n\nwfh_2019 &lt;- wfh_towns(2019)\nwfh_2024 &lt;- wfh_towns(2024, geometry = TRUE)\n\nget_acs() only fetches county subdivision geometry one state at a time, so we loop with map_dfr()."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#joining-across-the-connecticut-break",
+    "href": "bostonfed_neppc/index.html#joining-across-the-connecticut-break",
+    "title": "Introduction to Maps",
+    "section": "Joining Across the Connecticut Break",
+    "text": "Joining Across the Connecticut Break\n\nsum(!wfh_2024$GEOID %in% wfh_2019$GEOID)\n\n[1] 182\n\n\n\nA town GEOID embeds its county, so every Connecticut town “moved.” The fix is to join on state FIPS + the 5-digit town code, which never changed:\n\ntown_key &lt;- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))\n\nwfh_towns_sf &lt;- wfh_2024 %&gt;%\n  mutate(key = town_key(GEOID)) %&gt;%\n  left_join(wfh_2019 %&gt;% transmute(key = town_key(GEOID), wfh_pct_2019 = wfh_pct),\n            by = \"key\") %&gt;%\n  rename(wfh_pct_2024 = wfh_pct)"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#finding-better-breaks-jenks",
+    "href": "bostonfed_neppc/index.html#finding-better-breaks-jenks",
+    "title": "Introduction to Maps",
+    "section": "Finding Better Breaks: Jenks",
+    "text": "Finding Better Breaks: Jenks\nSkewed data looks like one color with a linear scale. Jenks natural breaks fix that.\n\ncombined &lt;- c(wfh_towns_sf$wfh_pct_2019, wfh_towns_sf$wfh_pct_2024)\n\nbrks &lt;- classIntervals(combined[!is.na(combined)], n = 5, style = \"jenks\")$brks %&gt;%\n  round(2)\n\npal &lt;- brewer.pal(length(brks), \"YlGnBu\")\n\nUsing the combined distribution ensures both maps share the same color scale."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#keeping-web-maps-light",
+    "href": "bostonfed_neppc/index.html#keeping-web-maps-light",
+    "title": "Introduction to Maps",
+    "section": "Keeping Web Maps Light",
+    "text": "Keeping Web Maps Light\nInteractive maps ship every vertex to the browser. Simplify what the widget embeds:\n\nwfh_web &lt;- wfh_towns_sf %&gt;%\n  st_transform(4326) %&gt;%\n  ms_simplify(keep = 0.35, keep_shapes = TRUE)\n\n\nkeep = 0.35 keeps 35% of the vertices; shared borders stay shared, so towns still tile\nKeep full resolution for analysis and static maps"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#comparing-maps-with-compare",
+    "href": "bostonfed_neppc/index.html#comparing-maps-with-compare",
+    "title": "Introduction to Maps",
+    "section": "Comparing Maps with compare()",
+    "text": "Comparing Maps with compare()\n\nwfh_map &lt;- function(column, title) {\n  maplibre(bounds = ne_sf, style = carto_style(\"voyager\")) %&gt;%\n    add_source(id = \"towns\", data = wfh_web) %&gt;%\n    add_fill_layer(id = column, source = \"towns\",\n      fill_color = interpolate(column = column,\n                               values = brks, stops = pal, na_color = \"lightgrey\"),\n      fill_opacity = 0.85, tooltip = \"NAME\") %&gt;%\n    add_line_layer(id = \"states\", source = ne_sf, line_width = .5) %&gt;%\n    add_continuous_legend(title, values = percent(brks), colors = pal,\n                          position = \"top-left\")\n}\n\ncompare(wfh_map(\"wfh_pct_2019\", \"Work from home, 2015-2019\"),\n        wfh_map(\"wfh_pct_2024\", \"Work from home, 2020-2024\"),\n        height = \"900px\")\n\n\n\nDrag the slider. Remote work roughly doubled nearly everywhere, but look at the ring around Boston and the Upper Valley versus the old mill towns. Tiny towns swing wildly because the ACS margins of error are huge there; zoom in and hover to show one."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#comparing-maps-with-compare-output",
+    "href": "bostonfed_neppc/index.html#comparing-maps-with-compare-output",
+    "title": "Introduction to Maps",
+    "section": "Comparing Maps with compare()",
+    "text": "Comparing Maps with compare()"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#from-table-to-map",
+    "href": "bostonfed_neppc/index.html#from-table-to-map",
+    "title": "Introduction to Maps",
+    "section": "From Table to Map",
+    "text": "From Table to Map\nAny table with latitude and longitude columns can become a spatial dataset.\n\nschools &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv\")\nglimpse(schools)\n\n\n\nRows: 4,603\nColumns: 8\n$ ncessch   &lt;chr&gt; \"090000201136\", \"090000201137\", \"090000201138\", \"09000020113…\n$ name      &lt;chr&gt; \"A. I. Prince Technical High School\", \"Bullard-Havens Techni…\n$ city      &lt;chr&gt; \"Hartford\", \"Bridgeport\", \"New Britain\", \"Groton\", \"Hamden\",…\n$ state     &lt;chr&gt; \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", …\n$ county    &lt;chr&gt; \"Capitol Planning Region\", \"Greater Bridgeport Planning Regi…\n$ locale    &lt;chr&gt; \"City\", \"City\", \"Suburb\", \"Rural\", \"Suburb\", \"Suburb\", \"Subu…\n$ latitude  &lt;dbl&gt; 41.74248, 41.19971, 41.68677, 41.34212, 41.34246, 41.33504, …\n$ longitude &lt;dbl&gt; -72.70677, -73.16397, -72.80608, -72.01666, -72.94175, -73.0…\n\n\n\nSource: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES’s urban-centric classification: city, suburb, town, rural."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#st_as_sf-adding-geometry",
+    "href": "bostonfed_neppc/index.html#st_as_sf-adding-geometry",
+    "title": "Introduction to Maps",
+    "section": "st_as_sf(): Adding Geometry",
+    "text": "st_as_sf(): Adding Geometry\n\nschools_sf &lt;- schools %&gt;%\n  st_as_sf(coords = c(\"longitude\", \"latitude\"), crs = 4326, remove = FALSE) %&gt;%\n  st_transform(crs = 5070) %&gt;%\n  mutate(locale = factor(locale, levels = c(\"City\", \"Suburb\", \"Town\", \"Rural\")))\n\nst_as_sf() turns lat/lon columns into a geometry column. After that, it’s a normal sf object."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#public-schools-by-locale",
+    "href": "bostonfed_neppc/index.html#public-schools-by-locale",
+    "title": "Introduction to Maps",
+    "section": "Public Schools by Locale",
+    "text": "Public Schools by Locale\n\nggplot() +\n  geom_sf(data = ne_sf, fill = \"white\", color = \"black\", linewidth = .25) +\n  geom_sf(data = schools_sf, aes(color = locale), size = 1, alpha = .7) +\n  scale_color_manual(values = c(\"#e41a1c\", \"#984ea3\", \"#e6ab02\", \"#377eb8\"), name = \"Locale\") +\n  coord_sf(crs = 5070) +\n  theme_void(base_family = \"Verdana\") +\n  theme(legend.title = element_text(face = \"bold\"),\n        plot.subtitle = element_text(hjust = .5),\n        plot.title = element_text(face = \"bold\", hjust = .5)) +\n  guides(color = guide_legend(override.aes = list(size = 4))) +\n  labs(title = \"New England Public Schools\",\n       subtitle = \"NCES Locale Classification, 2024-25\")"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#public-schools-by-locale-output",
+    "href": "bostonfed_neppc/index.html#public-schools-by-locale-output",
+    "title": "Introduction to Maps",
+    "section": "Public Schools by Locale",
+    "text": "Public Schools by Locale"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl",
+    "href": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl",
+    "title": "Introduction to Maps",
+    "section": "Categorical Point Maps with mapgl",
+    "text": "Categorical Point Maps with mapgl\n\ngrocery_stores &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/grocery_stores.csv\") %&gt;%\n  st_as_sf(wkt = \"geometry_wkt\", crs = 4326) %&gt;%\n  mutate(tooltip = glue(\"&lt;b&gt;{name}&lt;/b&gt;&lt;br&gt;{city_name}, {state}\"))\n\ngrocers &lt;- c(\"Market Basket\", \"Hannaford\", \"Stop & Shop\", \"Shaw's\", \"Price Chopper\")\ngrocer_colors &lt;- c(\"#c8102e\", \"#5a8f29\", \"#6c2c91\", \"#0072ce\", \"#f39200\")\n\nmaplibre(style = carto_style(\"positron\"), bounds = ne_sf) %&gt;%\n  add_circle_layer(\n    id = \"poi-grocery\", source = grocery_stores,\n    circle_color = match_expr(\"name\", values = grocers, stops = grocer_colors),\n    circle_radius = 5, circle_stroke_color = \"#ffffff\",\n    circle_stroke_width = .6, circle_opacity = 0.85, tooltip = \"tooltip\"\n  ) %&gt;%\n  add_line_layer(id = \"states\", source = ne_sf, line_width = .5) %&gt;%\n  add_categorical_legend(\n    legend_title = \"New England Supermarket Chains\",\n    values = grocers, colors = grocer_colors,\n    patch_shape = \"circle\", position = \"bottom-right\",\n    layer_id = \"poi-grocery\", interactive = TRUE\n  )\n\n\n\nSource: Overture Maps Foundation. Click the legend entries to toggle chains. The territories barely overlap: Stop & Shop in southern New England, Hannaford in Maine, Price Chopper along the New York border, Market Basket radiating out of the Merrimack Valley."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl-output",
+    "href": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl-output",
+    "title": "Introduction to Maps",
+    "section": "Categorical Point Maps with mapgl",
+    "text": "Categorical Point Maps with mapgl"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#dunkin-vs.-starbucks",
+    "href": "bostonfed_neppc/index.html#dunkin-vs.-starbucks",
+    "title": "Introduction to Maps",
+    "section": "Dunkin’ vs. Starbucks",
+    "text": "Dunkin’ vs. Starbucks\n\ncoffee_shops &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv\") %&gt;%\n  st_as_sf(wkt = \"geometry_wkt\", crs = 4326) %&gt;%\n  mutate(tooltip = glue(\"&lt;b&gt;{name}&lt;/b&gt;&lt;br&gt;{city_name}, {state}\"))\n\nmaplibre(style = carto_style(\"positron\"), bounds = ne_sf) %&gt;%\n  add_circle_layer(\n    id           = \"poi-coffee\",\n    source       = coffee_shops,\n    circle_color = match_expr(\n      \"name\",\n      values = c(\"Dunkin'\", \"Starbucks\"),\n      stops  = c(\"#FF671F\", \"#00704A\")\n    ),\n    circle_radius       = 4,\n    circle_stroke_color = \"white\",\n    circle_stroke_width = .4,\n    circle_opacity      = 0.8,\n    tooltip             = \"tooltip\"\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"Coffee Chains\",\n    values       = c(\"Dunkin'\", \"Starbucks\"),\n    colors       = c(\"#FF671F\", \"#00704A\"),\n    patch_shape  = \"circle\",\n    position     = \"bottom-right\",\n    layer_id     = \"poi-coffee\",\n    interactive  = TRUE\n  )\n\n\n\nSource: Overture Maps Foundation. Roughly 2,700 Dunkin’ locations to 750 Starbucks across the region. Toggle Dunkin’ off to see how Starbucks hugs the interstates and the wealthier Boston suburbs."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#dunkin-vs.-starbucks-output",
+    "href": "bostonfed_neppc/index.html#dunkin-vs.-starbucks-output",
+    "title": "Introduction to Maps",
+    "section": "Dunkin’ vs. Starbucks",
+    "text": "Dunkin’ vs. Starbucks"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#st_intersection-points-in-polygons",
+    "href": "bostonfed_neppc/index.html#st_intersection-points-in-polygons",
+    "title": "Introduction to Maps",
+    "section": "st_intersection: Points in Polygons",
+    "text": "st_intersection: Points in Polygons\n\ntown_pop_2020 &lt;- map_dfr(ne_states, \\(st) get_decennial(\n  geography = \"county subdivision\", state = st,\n  variables = \"P1_001N\", year = 2020, geometry = TRUE\n)) %&gt;%\n  filter(value &gt; 0) %&gt;%\n  st_transform(5070) %&gt;%\n  select(town_id = GEOID, town = NAME, pop20 = value)\n\ndunkin_by_town &lt;- coffee_shops %&gt;%\n  filter(name == \"Dunkin'\") %&gt;%\n  st_transform(5070) %&gt;%\n  st_intersection(town_pop_2020) %&gt;%\n  st_drop_geometry() %&gt;%\n  count(town_id, name = \"dunkins\")\n\ndunkin_sf &lt;- town_pop_2020 %&gt;%\n  left_join(dunkin_by_town, by = \"town_id\") %&gt;%\n  replace_na(list(dunkins = 0)) %&gt;%\n  mutate(dunkins_per_10k = dunkins / pop20 * 10000)"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#raw-counts-vs-per-capita",
+    "href": "bostonfed_neppc/index.html#raw-counts-vs-per-capita",
+    "title": "Introduction to Maps",
+    "section": "Raw Counts vs Per Capita",
+    "text": "Raw Counts vs Per Capita\n\np1 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  scale_fill_viridis_c(option = \"mako\", name = \"Dunkin' locations\",\n                       trans = \"log10\", direction = -1, na.value = \"gray95\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Raw counts\")\n\np2 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  scale_fill_distiller(palette = \"Oranges\", name = \"Per 10,000 residents\",\n                       direction = 1, na.value = \"white\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Per capita\")\n\np1 + p2\n\n\n\nRaw counts favor dense, populous places: Boston has 131 Dunkin’s. Per capita, the leaders are small towns on highway exits, like Tilton NH on I-93, where travelers inflate the numerator. Always normalize for a choropleth unless you’re specifically making a point about total volume, and think about whose population the denominator really is."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#raw-counts-vs-per-capita-output",
+    "href": "bostonfed_neppc/index.html#raw-counts-vs-per-capita-output",
+    "title": "Introduction to Maps",
+    "section": "Raw Counts vs Per Capita",
+    "text": "Raw Counts vs Per Capita"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#buffer-analysis-st_buffer",
+    "href": "bostonfed_neppc/index.html#buffer-analysis-st_buffer",
+    "title": "Introduction to Maps",
+    "section": "Buffer Analysis: st_buffer",
+    "text": "Buffer Analysis: st_buffer\n\nmaine_grocery_buffers &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\") %&gt;%\n  st_transform(26919) %&gt;%\n  st_buffer(10 * 1609.34) %&gt;%\n  st_transform(4326)\n\nmaplibre(bounds = filter(ne_sf, STUSPS == \"ME\"),\n         style = carto_style(\"positron\")) %&gt;%\n  add_fill_layer(\n    id = \"buffers\", source = maine_grocery_buffers,\n    fill_color = \"#202020\", fill_opacity = 0.4\n  )\n\n\nst_buffer() creates a polygon a fixed distance around each point. CRS 26919 (UTM zone 19N) uses meters, so 10 miles = 16,093 meters.\n\nEverything outside the gray is more than 10 miles from a major supermarket chain. That’s about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren’t in this chain-only dataset."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#buffer-analysis-st_buffer-output",
+    "href": "bostonfed_neppc/index.html#buffer-analysis-st_buffer-output",
+    "title": "Introduction to Maps",
+    "section": "Buffer Analysis: st_buffer",
+    "text": "Buffer Analysis: st_buffer"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#from-dense-points-to-heatmap",
+    "href": "bostonfed_neppc/index.html#from-dense-points-to-heatmap",
+    "title": "Introduction to Maps",
+    "section": "From Dense Points to Heatmap",
+    "text": "From Dense Points to Heatmap\n\nma_dunkin &lt;- coffee_shops %&gt;%\n  filter(state == \"MA\", name == \"Dunkin'\") %&gt;%\n  st_jitter(factor = 0.0001)\n\nmaplibre(style = carto_style(\"positron\"),\n         bounds = filter(ne_sf, STUSPS == \"MA\")) %&gt;%\n  add_circle_layer(\n    id = \"poi-dunkin\", source = ma_dunkin,\n    circle_color = \"#FF671F\", circle_stroke_color = \"white\", circle_stroke_width = 1\n  ) %&gt;%\n  add_heatmap_layer(\n    id = \"heatmap\", source = ma_dunkin, heatmap_radius = 25,\n    heatmap_color = interpolate(\n      property = \"heatmap-density\", values = seq(0, 1, 0.2),\n      stops = c(\"transparent\", magma(5))\n    )\n  )"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#from-dense-points-to-heatmap-output",
+    "href": "bostonfed_neppc/index.html#from-dense-points-to-heatmap-output",
+    "title": "Introduction to Maps",
+    "section": "From Dense Points to Heatmap",
+    "text": "From Dense Points to Heatmap"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#more-things-sf-can-do",
+    "href": "bostonfed_neppc/index.html#more-things-sf-can-do",
+    "title": "Introduction to Maps",
+    "section": "More Things sf Can Do",
+    "text": "More Things sf Can Do\nst_distance()        # distance between features (in CRS units)\nst_nearest_feature() # index of the nearest feature in another layer\nst_centroid()        # geometric center of a polygon\nst_area()            # area of a polygon (in CRS units)\nst_union()           # merge / dissolve geometries into one\nst_bbox()            # bounding box of a layer\nst_crop()            # clip features to a rectangular extent\nst_within()          # is feature A fully inside feature B?\nst_touches()         # do features share a boundary?\nsf cheat sheet: rstudio.github.io/cheatsheets/sf.pdf"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r",
+    "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r",
+    "title": "Introduction to Maps",
+    "section": "More Examples of Spatial Data Visualization in R",
+    "text": "More Examples of Spatial Data Visualization in R"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-1",
+    "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-1",
+    "title": "Introduction to Maps",
+    "section": "More Examples of Spatial Data Visualization in R",
+    "text": "More Examples of Spatial Data Visualization in R"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-2",
+    "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-2",
+    "title": "Introduction to Maps",
+    "section": "More Examples of Spatial Data Visualization in R",
+    "text": "More Examples of Spatial Data Visualization in R"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-3",
+    "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-3",
+    "title": "Introduction to Maps",
+    "section": "More Examples of Spatial Data Visualization in R",
+    "text": "More Examples of Spatial Data Visualization in R"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#what-we-covered",
+    "href": "bostonfed_neppc/index.html#what-we-covered",
+    "title": "Introduction to Maps",
+    "section": "What We Covered",
+    "text": "What We Covered\n\nMapping basics: vector vs. raster data, coordinate reference systems, map types\nggplot2 maps: tigris for boundaries, geom_sf(), projections, color scales, choropleth maps\nCensus data: tidycensus with geometry, counties to tracts to towns, Connecticut’s planning regions, classification breaks, side-by-side map comparison\nPoint data and GIS operations: st_as_sf(), categorical styling, spatial joins, counts vs. rates, buffer analysis, heatmaps"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#thank-you",
+    "href": "bostonfed_neppc/index.html#thank-you",
+    "title": "Introduction to Maps",
+    "section": "Thank You",
+    "text": "Thank You\nAndrew Van Leuven University of Vermont\nandrew.vanleuven@uvm.edu\nhttps://andrewvanleuven.com\n\nQuestions?\n\nThank Jeff and the NEPPC team."
   },
   {
     "objectID": "about.html",
