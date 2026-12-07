@@ -865,7 +865,8 @@ New Hampshire alone has 648,472 housing units, far too many points for a browser
 tenure      <- c("Owner-occupied", "Renter-occupied", "Seasonal/vacation", "Other vacant")
 tenure_cols <- c("#0072B2", "#D55E00", "#009E73", "#999999")
 
-maplibre(style = carto_style("positron"), bounds = filter(ne_sf, STUSPS == "NH")) %>%
+maplibre(style = carto_style("positron"), center = c(-71.6, 44.0), zoom = 7.25,
+         height = "880px") %>%
   add_pmtiles_source(
     id  = "housing",
     url = "https://andrewvanleuven.github.io/bostonfed_neppc/data/nh_housing_dots.pmtiles"
@@ -874,7 +875,7 @@ maplibre(style = carto_style("positron"), bounds = filter(ne_sf, STUSPS == "NH")
     id = "dots", source = "housing", source_layer = "dots",
     circle_color   = match_expr("tenure", values = tenure, stops = tenure_cols),
     circle_radius  = interpolate(property = "zoom", values = c(5, 9, 13, 17),
-                                 stops = c(0.6, 1, 1.5, 4)),
+                                 stops = c(1.6, 1.8, 2, 4)),
     circle_opacity = 0.8
   ) %>%
   add_categorical_legend(
