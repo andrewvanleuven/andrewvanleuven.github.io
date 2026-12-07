@@ -37,6 +37,8 @@ execute:
   color: #1b365d; background: white;
 }
 .reveal .pocket-button:hover { background: #1b365d; color: white; }
+.reveal .scroll-half pre code { max-height: 300px; }
+.reveal .dataTables_wrapper { font-size: 0.45em; }
 </style>
 ```
 
@@ -246,7 +248,11 @@ The most common beginner mistake is mixing CRS. If your layers don't line up, 9 
 ## Getting Boundary Data
 
 - **TIGER/Line files** (Topologically Integrated Geographic Encoding and Referencing): the Census Bureau's authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more
+
+::: {.fragment}
+::: {.nonincremental}
 - **`tigris`**: an R package that downloads TIGER/Line files directly from the Census API and returns them as `sf` objects, ready to map
+:::
 
 ```{r}
 #| results: hide
@@ -256,6 +262,8 @@ states_sf <- states(cb = TRUE, resolution = "20m") %>%
 counties_sf <- counties(cb = TRUE, resolution = "20m") %>%
   filter(!STATEFP %in% c("02", "15", "72", "78", "66", "60", "69"))
 ```
+
+:::
 
 - `cb = TRUE`: simplified cartographic boundary (better for maps)
 - `resolution = "20m"`: 1:20,000,000 scale (right for national maps)
@@ -617,13 +625,20 @@ Drag the slider. Remote work roughly doubled nearly everywhere, but look at the 
 Any table with latitude and longitude columns can become a spatial dataset.
 
 ```{r}
-#| output-location: fragment
+#| results: hide
 schools <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv")
 glimpse(schools)
 ```
 
+::: {.fragment}
+```{r}
+#| echo: false
+glimpse(schools)
+```
+
 ::: {style="font-size: 0.45em; color: #888; margin-top: 0.5em;"}
-Source: [NCES EDGE Public School Locations, 2024-25](https://nces.ed.gov/programs/edge/Geographic/SchoolLocations), filtered to New England and reposted on my site so the slides keep working.
+Source: [NCES EDGE Public School Locations, 2024-25](https://nces.ed.gov/programs/edge/Geographic/SchoolLocations)
+:::
 :::
 
 ::: {.notes}
@@ -692,11 +707,10 @@ maplibre(style = carto_style("positron"), bounds = ne_sf) %>%
 Source: Overture Maps Foundation. Click the legend entries to toggle chains. The territories barely overlap: Stop & Shop in southern New England, Hannaford in Maine, Price Chopper along the New York border, Market Basket radiating out of the Merrimack Valley.
 :::
 
-## Dunkin' vs. Starbucks
+## Dunkin' vs. Starbucks {#dunkin}
 
 ```{r}
-#| eval: true
-#| output-location: slide
+#| echo: false
 coffee_shops <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv") %>%
   st_as_sf(wkt = "geometry_wkt", crs = 4326) %>%
   mutate(tooltip = glue("<b>{name}</b><br>{city_name}, {state}"))
@@ -727,12 +741,15 @@ maplibre(style = carto_style("positron"), bounds = ne_sf) %>%
   )
 ```
 
+[Code for this map →](#/pocket-dunkin){.pocket-button}
+
 ::: {.notes}
 Source: Overture Maps Foundation. Roughly 2,700 Dunkin' locations to 750 Starbucks across the region. Toggle Dunkin' off to see how Starbucks hugs the interstates and the wealthier Boston suburbs.
 :::
 
 ## `st_intersection`: Points in Polygons
 
+::: {.scroll-half}
 ```{r}
 #| results: hide
 town_pop_2020 <- map_dfr(ne_states, \(st) get_decennial(
@@ -756,10 +773,40 @@ dunkin_sf <- town_pop_2020 %>%
   mutate(dunkins_per_10k = dunkins / pop20 * 10000)
 ```
 
+:::
+
+**Raw Counts vs Per Capita**
+
+::: {.scroll-half}
+```{r}
+#| eval: false
+p1 <- ggplot() +
+  geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +
+  geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  coord_sf(crs = ne_crs) +
+  scale_fill_viridis_c(option = "mako", name = "Dunkin' locations",
+                       trans = "log10", direction = -1, na.value = "gray95") +
+  theme_void() + theme(legend.position = "bottom") +
+  labs(title = "Raw counts")
+
+p2 <- ggplot() +
+  geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +
+  geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
+  coord_sf(crs = ne_crs) +
+  scale_fill_distiller(palette = "Oranges", name = "Per 10,000 residents",
+                       direction = 1, na.value = "white") +
+  theme_void() + theme(legend.position = "bottom") +
+  labs(title = "Per capita")
+
+p1 + p2
+```
+
+:::
+
 ## Raw Counts vs Per Capita
 
 ```{r}
-#| output-location: slide
+#| echo: false
 p1 <- ggplot() +
   geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +
   geom_sf(data = ne_sf, color = "black", linewidth = .25, fill = NA) +
@@ -796,8 +843,8 @@ maine_grocery_buffers <- grocery_stores %>%
   st_buffer(10 * 1609.34) %>%
   st_transform(4326)
 
-maplibre(bounds = filter(ne_sf, STUSPS == "ME"),
-         style = carto_style("positron")) %>%
+maplibre(style = carto_style("positron"), center = c(-69.2, 45.25), zoom = 6.1,
+         height = "700px") %>%
   add_fill_layer(
     id = "buffers", source = maine_grocery_buffers,
     fill_color = "#202020", fill_opacity = 0.4
@@ -810,16 +857,15 @@ maplibre(bounds = filter(ne_sf, STUSPS == "ME"),
 Everything outside the gray is more than 10 miles from a major supermarket chain. That's about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren't in this chain-only dataset.
 :::
 
-## Heatmaps
+## Heatmaps {#heatmaps}
 
 ```{r}
-#| eval: true
-#| output-location: slide
+#| echo: false
 maine_grocery <- grocery_stores %>%
   filter(state == "ME")
 
-maplibre(style = carto_style("positron"),
-         bounds = filter(ne_sf, STUSPS == "ME")) %>%
+maplibre(style = carto_style("positron"), center = c(-69.2, 45.25), zoom = 6.3,
+         height = "780px") %>%
   add_circle_layer(
     id = "poi-grocery", source = maine_grocery,
     circle_color = "#202020", circle_stroke_color = "white", circle_stroke_width = 1
@@ -833,26 +879,44 @@ maplibre(style = carto_style("positron"),
   )
 ```
 
-## Dot-Density Maps: `as_dot_density()`
+[Code for this map →](#/pocket-heatmap){.pocket-button}
 
-Polygons hide what's inside them. A dot-density map draws one dot per unit, placed at random within its block group.
+## Housing Tenure by Block Group
 
 ```{r}
-#| eval: false
+#| results: hide
 housing <- get_acs(
   geography = "block group", state = "NH", year = 2024, geometry = TRUE,
   variables = c(owner  = "B25003_002", renter   = "B25003_003",
                 vacant = "B25004_001", seasonal = "B25004_006"),
   output = "wide"
 ) %>%
-  transmute(GEOID,
+  transmute(GEOID, NAME,
             `Owner-occupied`    = ownerE,
             `Renter-occupied`   = renterE,
             `Seasonal/vacation` = seasonalE,
-            `Other vacant`      = vacantE - seasonalE) %>%
-  pivot_longer(-c(GEOID, geometry), names_to = "tenure", values_to = "units")
+            `Other vacant`      = vacantE - seasonalE)
+```
 
-dots <- as_dot_density(housing, value = "units", values_per_dot = 1,
+## Four Counts per Block Group
+
+```{r}
+DT::datatable(st_drop_geometry(housing), rownames = FALSE,
+              options = list(pageLength = 6))
+```
+
+A choropleth can only shade one of these at a time, as a share (% renter **or** % seasonal), and it can't show how many homes there are.
+
+## Dot-Density Maps: `as_dot_density()`
+
+Polygons hide what's inside them. A dot-density map draws one dot per unit, placed at random within its block group, so all four categories share one map.
+
+```{r}
+#| eval: false
+housing_long <- housing %>%
+  pivot_longer(-c(GEOID, NAME, geometry), names_to = "tenure", values_to = "units")
+
+dots <- as_dot_density(housing_long, value = "units", values_per_dot = 1,
                        group = "tenure", erase_water = TRUE)
 ```
 
@@ -862,17 +926,15 @@ dots <- as_dot_density(housing, value = "units", values_per_dot = 1,
 as_dot_density() is Kyle Walker's, in tidycensus. One dot per housing unit is 648,472 points for New Hampshire, and 6.8 million for all of New England. Caveat for this audience: a dot is not an address. It's a random location inside the right block group.
 :::
 
-## Too Many Points? Vector Tiles
-
-New Hampshire alone has 648,472 housing units, far too many points for a browser to load at once. **Vector tiles** cut the data into small squares, and the map fetches only the ones on screen.
+## A Dot-Density Map of Housing Tenure in NH {#nh-dots}
 
 ```{r}
-#| output-location: slide
+#| echo: false
 tenure      <- c("Owner-occupied", "Renter-occupied", "Seasonal/vacation", "Other vacant")
 tenure_cols <- c("#0072B2", "#D55E00", "#009E73", "#999999")
 
-maplibre(style = carto_style("positron"), center = c(-71.6, 44.0), zoom = 7.25,
-         height = "880px") %>%
+maplibre(style = carto_style("positron"), center = c(-71.6, 43.98), zoom = 7.05,
+         height = "760px") %>%
   add_pmtiles_source(
     id  = "housing",
     url = "https://andrewvanleuven.github.io/bostonfed_neppc/data/nh_housing_dots.pmtiles"
@@ -891,9 +953,11 @@ maplibre(style = carto_style("positron"), center = c(-71.6, 44.0), zoom = 7.25,
   )
 ```
 
-::: {style="font-size: 0.6em;"}
-`tippecanoe` builds the tiles ([script](https://github.com/andrewvanleuven/andrewvanleuven.github.io/blob/main/bostonfed_neppc/data/build_housing_dots.R)). Zoomed out, 1 dot = 50 units. From zoom 9, 1 = 10. From zoom 13, **1 dot = 1 home**.
+::: {style="font-size: 0.5em; color: #666;"}
+Zoomed out, 1 dot = 50 homes. From zoom 9, 1 = 10. From zoom 13, **1 dot = 1 home**.
 :::
+
+[How this map loads: vector tiles →](#/pocket-tiles){.pocket-button}
 
 ::: {.notes}
 New Hampshire as a microcosm of New England. Zoom from the state down to a neighborhood. Renters cluster in Manchester, Nashua and Concord; owner-occupied suburbs line the Massachusetts border; seasonal homes ring Lake Winnipesaukee, the Seacoast and the White Mountain ski towns (about 10% of NH housing is seasonal). All of New England would be 6.8 million dots and 30+ MB of tiles, too heavy for a GitHub-hosted site. Toggle owners off in the legend to see renters clearly. Each tier is a random subset of the next, so dots never jump as you zoom.
@@ -1002,3 +1066,98 @@ wfh_web <- wfh_towns_sf %>%
 - Keep full resolution for analysis and static maps
 
 [← Back](#/compare){.pocket-button}
+
+## Dunkin' vs. Starbucks: The Code {#pocket-dunkin visibility="uncounted"}
+
+[← Back](#/dunkin){.pocket-button}
+
+```{r}
+#| eval: false
+coffee_shops <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv") %>%
+  st_as_sf(wkt = "geometry_wkt", crs = 4326) %>%
+  mutate(tooltip = glue("<b>{name}</b><br>{city_name}, {state}"))
+
+maplibre(style = carto_style("positron"), bounds = ne_sf) %>%
+  add_circle_layer(
+    id           = "poi-coffee",
+    source       = coffee_shops,
+    circle_color = match_expr(
+      "name",
+      values = c("Dunkin'", "Starbucks"),
+      stops  = c("#FF671F", "#00704A")
+    ),
+    circle_radius       = 4,
+    circle_stroke_color = "white",
+    circle_stroke_width = .4,
+    circle_opacity      = 0.8,
+    tooltip             = "tooltip"
+  ) %>%
+  add_categorical_legend(
+    legend_title = "Coffee Chains",
+    values       = c("Dunkin'", "Starbucks"),
+    colors       = c("#FF671F", "#00704A"),
+    patch_shape  = "circle",
+    position     = "bottom-right",
+    layer_id     = "poi-coffee",
+    interactive  = TRUE
+  )
+```
+
+## Heatmaps: The Code {#pocket-heatmap visibility="uncounted"}
+
+[← Back](#/heatmaps){.pocket-button}
+
+```{r}
+#| eval: false
+maine_grocery <- grocery_stores %>%
+  filter(state == "ME")
+
+maplibre(style = carto_style("positron"), center = c(-69.2, 45.25), zoom = 6.3,
+         height = "780px") %>%
+  add_circle_layer(
+    id = "poi-grocery", source = maine_grocery,
+    circle_color = "#202020", circle_stroke_color = "white", circle_stroke_width = 1
+  ) %>%
+  add_heatmap_layer(
+    id = "heatmap", source = maine_grocery, heatmap_radius = 25,
+    heatmap_color = interpolate(
+      property = "heatmap-density", values = seq(0, 1, 0.2),
+      stops = c("transparent", magma(5))
+    )
+  )
+```
+
+## Too Many Points? Vector Tiles {#pocket-tiles visibility="uncounted"}
+
+[← Back](#/nh-dots){.pocket-button}
+
+New Hampshire alone has 648,472 housing units, far too many points for a browser to load at once. **Vector tiles** cut the data into small squares, and the map fetches only the ones on screen.
+
+```{r}
+#| eval: false
+tenure      <- c("Owner-occupied", "Renter-occupied", "Seasonal/vacation", "Other vacant")
+tenure_cols <- c("#0072B2", "#D55E00", "#009E73", "#999999")
+
+maplibre(style = carto_style("positron"), center = c(-71.6, 43.98), zoom = 7.05,
+         height = "880px") %>%
+  add_pmtiles_source(
+    id  = "housing",
+    url = "https://andrewvanleuven.github.io/bostonfed_neppc/data/nh_housing_dots.pmtiles"
+  ) %>%
+  add_circle_layer(
+    id = "dots", source = "housing", source_layer = "dots",
+    circle_color   = match_expr("tenure", values = tenure, stops = tenure_cols),
+    circle_radius  = interpolate(property = "zoom", values = c(5, 9, 13, 17),
+                                 stops = c(1.6, 1.8, 2, 4)),
+    circle_opacity = 0.8
+  ) %>%
+  add_categorical_legend(
+    legend_title = "NH housing units, 2020-2024 ACS",
+    values = tenure, colors = tenure_cols, patch_shape = "circle",
+    position = "bottom-right", layer_id = "dots", interactive = TRUE
+  )
+```
+
+::: {style="font-size: 0.6em;"}
+`tippecanoe` builds the tiles ([script](https://github.com/andrewvanleuven/andrewvanleuven.github.io/blob/main/bostonfed_neppc/data/build_housing_dots.R)). Zoomed out, 1 dot = 50 units. From zoom 9, 1 = 10. From zoom 13, **1 dot = 1 home**.
+:::
