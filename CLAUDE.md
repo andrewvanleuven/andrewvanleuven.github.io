@@ -42,7 +42,7 @@ A post can be fully self-contained. The `09_2026_rent` post pulls its own ACS da
 
 The two revealjs decks, `aaea_webinar` and `bostonfed_neppc`, are pinned the same way through `execute: freeze: true`. The frozen output includes the slide text as well as the code results, so under `true` even a prose edit never reaches the published deck. Render the single file (which always executes) after any edit.
 
-`bostonfed_neppc` reads its CSVs from the published site URLs, so the audience can run the code as shown. A hidden `read_csv()` wrapper in its setup chunk strips the URL prefix and reads the identical copies in `data/`, so the deck renders before the site is live. `data/build_data.R` rebuilds those CSVs (Overture places via DuckDB, NCES school geocodes).
+`bostonfed_neppc` reads its CSVs from the published site URLs, so the audience can run the code as shown. A hidden `read_csv()` wrapper in its setup chunk strips the URL prefix and reads the identical copies in `data/`, so the deck renders before the site is live. `data/build_data.R` rebuilds those CSVs (Overture places via DuckDB, NCES school geocodes). It queries Overture directly rather than using the POI files in `../downtown_polygons/data/dataverse/`, because those cover only the 328 towns in the downtowns study, with no Rhode Island and no Boston.
 
 **Editing `posts/_metadata.yml` invalidates every post**, because it is merged into each post's frontmatter. A one-line change there re-executes the whole blog.
 
@@ -59,7 +59,7 @@ send-pack: unexpected disconnect while reading sideband packet
 fatal: the remote end hung up unexpectedly
 ```
 
-SSH keepalives do not help. HTTPS with the `gh` credential helper works every time:
+SSH keepalives do not help. Pushes of around 15 MB have gone through over SSH (`git push origin`), but past that, HTTPS with the `gh` credential helper works every time. It needs `gh` to be logged in, so check `gh auth status` first; a fresh macOS install leaves it logged out, and the push then fails with `could not read Username`.
 
 ```bash
 git -c credential.helper='!gh auth git-credential' push \
@@ -89,7 +89,36 @@ For new posts with interactive maps:
 - **Simplify the boundaries.** `rmapshaper::ms_simplify(keep = 0.35, keep_shapes = TRUE)` cuts roughly a third of the payload and preserves shared borders, so counties still tile with no slivers. Below about 0.35 the savings flatten out while coastlines like the Mississippi delta visibly polygonise. Keep full resolution for the analysis and any static maps; simplify only what the widgets embed.
 - Static ggplot maps cost nothing by comparison, since only the PNG ships.
 
+## Projections
+
+EPSG 5070 (CONUS Albers) is right for national maps, but it is centered at 96°W, so anything regional in the east comes out visibly tilted. For regional ggplot maps, project to a CRS centered on the region, usually a state plane.
+
+For New England the blog uses **EPSG 26986** (NAD83 / Massachusetts State Plane Mainland, meters, centered at 71.5°W). `bostonfed_neppc` defines it once as `ne_crs <- 26986` and uses it in every `coord_sf()` and `st_transform()` for the region. There is no official New England-wide CRS; this one is close enough to the middle of the region that states sit upright.
+
+mapgl widgets ignore all of this. They always draw in web mercator, so pass them data in 4326.
+
 ## Known Issues and Fixes
+
+### Setting up R on a fresh machine
+
+After a macOS reinstall (September 2026, R 4.6) most of the spatial stack was missing: `sf`, `tigris`, `tidycensus`, `mapgl`, `classInt`, `patchwork`, `rmapshaper`, `duckdb`, `qrcode`. CRAN binary downloads failed intermittently, leaving dependencies like `htmlwidgets` and `geojsonsf` uninstalled, so `library(mapgl)` failed even though `mapgl` itself was installed. Loop until nothing is missing:
+
+```r
+pk <- c("sf", "tigris", "tidycensus", "mapgl", "classInt", "patchwork", "rmapshaper")
+deps <- unique(c(pk, unlist(tools::package_dependencies(pk, recursive = TRUE))))
+install.packages(setdiff(deps, rownames(installed.packages())), type = "binary")
+```
+
+Then reapply the `mapgl` patch and install `s2` from r-universe, both below.
+
+### File permissions flip after restoring from a backup
+
+Restoring the repo after a reinstall marked every file executable, so git showed a couple of hundred files as modified with no content changes (`git diff --summary` shows `mode change 100644 => 100755`). Don't commit these. Reset them:
+
+```bash
+git diff --summary | grep "mode change 100644 => 100755" \
+  | sed 's/^ mode change 100644 => 100755 //' | tr '\n' '\0' | xargs -0 chmod 644
+```
 
 ### Quarto preview litters post folders with 0-byte files
 
