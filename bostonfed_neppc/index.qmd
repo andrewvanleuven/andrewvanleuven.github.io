@@ -482,7 +482,7 @@ get_acs(
   ggplot() +
   geom_sf(aes(fill = oil_pct), color = NA) +
   coord_sf(crs = ne_crs) +
-  scale_fill_viridis_c(option = "A", direction = -1,
+  scale_fill_viridis_c(option = "D", direction = -1,
                        name = "Share heating\nwith fuel oil",
                        labels = percent_format(accuracy = 1),
                        na.value = "grey90") +

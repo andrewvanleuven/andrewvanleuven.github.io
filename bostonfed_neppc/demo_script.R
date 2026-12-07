@@ -162,7 +162,7 @@ get_acs(
   scale_fill_viridis_c(
     name      = "Share heating\nwith fuel oil",
     labels    = percent_format(accuracy = 1),
-    option    = "A",
+    option    = "D",
     direction = -1,
     na.value  = "grey90"
   ) +
