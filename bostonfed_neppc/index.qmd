@@ -1,8 +1,8 @@
 ---
-title: "Introduction to Maps"
-subtitle: "Federal Reserve Bank of Boston | New England Public Policy Center"
+title: "Mapping in R"
+subtitle: "Federal Reserve Bank of Boston | Research Department Seminar"
 author: "Andrew Van Leuven | University of Vermont"
-date: "2026-10-01"  # TODO: set the real date
+date: "2026-12-07"
 date-format: long
 format:
   revealjs:
@@ -10,7 +10,7 @@ format:
     slide-number: true
     code-line-numbers: false
     syntax-highlighting: github
-    footer: "Introduction to Maps | Andrew Van Leuven"
+    footer: "Mapping in R | Andrew Van Leuven"
     incremental: true
     width: 1600
     height: 1000
@@ -615,6 +615,10 @@ schools <- read_csv("https://andrewvanleuven.github.io/bostonfed_neppc/data/publ
 glimpse(schools)
 ```
 
+::: {style="font-size: 0.45em; color: #888; margin-top: 0.5em;"}
+Source: [NCES EDGE Public School Locations, 2024-25](https://nces.ed.gov/programs/edge/Geographic/SchoolLocations), filtered to New England and reposted on my site so the slides keep working.
+:::
+
 ::: {.notes}
 Source: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES's urban-centric classification: city, suburb, town, rural.
 :::
@@ -875,6 +879,10 @@ University of Vermont
 [andrew.vanleuven@uvm.edu](mailto:andrew.vanleuven@uvm.edu)
 
 [https://andrewvanleuven.com](https://andrewvanleuven.com)
+
+::: {style="font-size: 0.6em; color: #666; margin-top: 1em;"}
+With thanks to the Boston Fed's New England Public Policy Center for hosting.
+:::
 
 . . .
 

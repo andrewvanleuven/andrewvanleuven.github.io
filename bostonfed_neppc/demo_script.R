@@ -1,5 +1,5 @@
-# Introduction to Maps
-# Federal Reserve Bank of Boston | New England Public Policy Center
+# Mapping in R
+# Federal Reserve Bank of Boston | Research Department Seminar
 # Andrew Van Leuven | University of Vermont
 
 library(tidyverse)
