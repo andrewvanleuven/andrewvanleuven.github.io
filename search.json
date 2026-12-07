@@ -604,408 +604,408 @@
   {
     "objectID": "bostonfed_neppc/index.html#follow-along",
     "href": "bostonfed_neppc/index.html#follow-along",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Follow Along",
     "text": "Follow Along\nScan to download the R script used in today’s demo:\n\n\n\n\n\nGitHub Link: https://github.com/andrewvanleuven/andrewvanleuven.github.io/blob/main/bostonfed_neppc/demo_script.R"
   },
   {
     "objectID": "bostonfed_neppc/index.html#agenda",
     "href": "bostonfed_neppc/index.html#agenda",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Agenda",
     "text": "Agenda\n\nMapping basics\nMapping in ggplot2\nCensus data with tidycensus\nPoint data and basic GIS operations\n\n\nWelcome everyone. We have about 60 minutes together. We’ll do live demos along the way using demo_script.R – feel free to open it and follow along in RStudio. Questions at the end."
   },
   {
     "objectID": "bostonfed_neppc/index.html#packages-well-use-today",
     "href": "bostonfed_neppc/index.html#packages-well-use-today",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Packages We’ll Use Today",
     "text": "Packages We’ll Use Today\ninstall.packages(c(\n  \"tidyverse\",   # data manipulation + ggplot2\n  \"sf\",          # spatial data in R\n  \"tigris\",      # US Census boundary files\n  \"tidycensus\",  # Census + ACS data with geometry\n  \"mapgl\",       # interactive web maps\n  \"rmapshaper\",  # simplifying boundaries for web maps\n  \"classInt\",    # natural breaks for color scales\n  \"RColorBrewer\",# color palettes\n  \"patchwork\"    # side-by-side ggplots\n))"
   },
   {
     "objectID": "bostonfed_neppc/index.html#what-is-gis",
     "href": "bostonfed_neppc/index.html#what-is-gis",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "What Is GIS?",
     "text": "What Is GIS?\nGeographic Information Systems = data + location\n\nAny dataset with a spatial component can be put on a map\nRegional economics is inherently spatial: labor markets, commuting sheds, housing markets, municipal finance\nMaps reveal patterns that tables and charts simply cannot\n\n\nToday’s goal: get you from zero to a working map pipeline in R\n\nGIS has historically required specialized software (ArcGIS, QGIS). R has changed that dramatically. You can do most of what you’d do in ArcGIS from a .R script."
   },
   {
     "objectID": "bostonfed_neppc/index.html#types-of-spatial-data",
     "href": "bostonfed_neppc/index.html#types-of-spatial-data",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Types of Spatial Data",
     "text": "Types of Spatial Data\n\n\nVector data (what we’ll use today)\n\n\n\nType\nExamples\n\n\n\n\nPoints\nemployers, schools, stores, transit stops\n\n\nLines\nroads, rivers, rail corridors\n\n\nPolygons\ntowns, counties, states, tracts\n\n\n\n\nRaster data (not today)\n\nA grid of cells, like a photo\nElevation, land cover, satellite imagery\nTemperature, precipitation, and other climate variables\nHandled in R via terra / stars\n\n\n\nAlmost all the data you’ll encounter in regional economics is vector data. County- and town-level ACS stats map to polygons. Establishment locations map to points. Raster data comes up in remote sensing and climate work but we won’t need it today."
   },
   {
     "objectID": "bostonfed_neppc/index.html#what-lives-in-an-sf-object",
     "href": "bostonfed_neppc/index.html#what-lives-in-an-sf-object",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "What Lives in an sf Object?",
     "text": "What Lives in an sf Object?\nAn sf data frame is just a regular data frame with one extra column: geometry\nSimple feature collection with 3,234 features\nGeometry type: MULTIPOLYGON\nCRS: NAD83 (EPSG:4269)\n\n   GEOID  NAME         STATEFP  ALAND        geometry\n1  01001  Autauga      01       1539602840   MULTIPOLYGON(...)\n2  01003  Baldwin      01       4117521611   MULTIPOLYGON(...)\n3  01005  Barbour      01       2291820706   MULTIPOLYGON(...)\n\nThe geometry column is a list of all the coordinate pairs (longitude, latitude) that define each shape. For a polygon, it’s every vertex. For a point, it’s just one.\n\nThis is the key insight that makes R spatial data so ergonomic. You don’t need to learn a new data model. filter(), mutate(), left_join() all work exactly as you’d expect."
   },
   {
     "objectID": "bostonfed_neppc/index.html#coordinate-reference-systems",
     "href": "bostonfed_neppc/index.html#coordinate-reference-systems",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Coordinate Reference Systems",
     "text": "Coordinate Reference Systems\nThe earth is round. Maps are flat. Something has to give.\nA CRS defines how 3D coordinates get projected onto a 2D surface.\n\nThree CRS you’ll use constantly:\n\n\n\n\n\n\n\n\nCRS\nEPSG\nWhen you’ll see it\n\n\n\n\nWGS84\n4326\nGPS coordinates, GeoJSON files, web APIs, mapgl\n\n\nAlbers Equal Area\n5070\nThematic maps of the contiguous US\n\n\nMassachusetts State Plane\n26986\nRegional maps of New England\n\n\n\n\n\nRule of thumb: store and share data in 4326. Project to 5070 for a static map of the contiguous US, and to a regional CRS for anything smaller.\n\nThe most common beginner mistake is mixing CRS. If your layers don’t line up, 9 times out of 10 it’s a mismatch. sf will warn you but always check. You reproject with st_transform(your_data, 5070)."
   },
   {
     "objectID": "bostonfed_neppc/index.html#why-projections-matter",
     "href": "bostonfed_neppc/index.html#why-projections-matter",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Why Projections Matter",
     "text": "Why Projections Matter\n\n\n\n\n\n\n“Comparison of tangent and secant cylindrical, conic and azimuthal map projections” by cmglee et al., CC BY-SA 4.0, via Wikimedia Commons"
   },
   {
     "objectID": "bostonfed_neppc/index.html#types-of-maps",
     "href": "bostonfed_neppc/index.html#types-of-maps",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Types of Maps",
     "text": "Types of Maps\n\n\n\n\n\n\n\n\nChoropleth\n\n\n\n\n\n\n\nDot map\n\n\n\n\n\n\n\nProportional symbol\n\n\n\n\n\n\n\nReference\n\n\n\n\n\n\n\nChoropleth: areas shaded by value\nDot map: one dot per unit\nProportional symbol: symbol size = quantity\nReference: orientation / context"
   },
   {
     "objectID": "bostonfed_neppc/index.html#getting-boundary-data",
     "href": "bostonfed_neppc/index.html#getting-boundary-data",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Getting Boundary Data",
     "text": "Getting Boundary Data\n\nTIGER/Line files: the Census Bureau’s authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more\ntigris: an R package that downloads TIGER/Line files directly from the Census API and returns them as sf objects, ready to map\n\n\nstates_sf &lt;- states(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STUSPS %in% c(\"AK\", \"HI\", \"PR\", \"VI\", \"GU\", \"AS\", \"MP\"))\n\ncounties_sf &lt;- counties(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STATEFP %in% c(\"02\", \"15\", \"72\", \"78\", \"66\", \"60\", \"69\"))\n\n\ncb = TRUE: simplified cartographic boundary (better for maps)\nresolution = \"20m\": 1:20,000,000 scale (right for national maps)\nThe filter removes Alaska, Hawaii, and territories\n\n\ntigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use."
   },
   {
     "objectID": "bostonfed_neppc/index.html#your-first-map",
     "href": "bostonfed_neppc/index.html#your-first-map",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Your First Map",
     "text": "Your First Map\n\nggplot(states_sf) +\n  geom_sf()\n\n\ngeom_sf() reads the geometry column and draws the shapes. But it looks flat and weird – let’s fix that."
   },
   {
     "objectID": "bostonfed_neppc/index.html#your-first-map-output",
     "href": "bostonfed_neppc/index.html#your-first-map-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Your First Map",
     "text": "Your First Map"
   },
   {
     "objectID": "bostonfed_neppc/index.html#applying-a-projection",
     "href": "bostonfed_neppc/index.html#applying-a-projection",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Applying a Projection",
     "text": "Applying a Projection\n\nggplot(states_sf) +\n  geom_sf() +\n  coord_sf(crs = 5070)\n\n\ncoord_sf() reprojects the visualization without modifying your data. This single line is the most impactful improvement you can make to a US national map."
   },
   {
     "objectID": "bostonfed_neppc/index.html#applying-a-projection-output",
     "href": "bostonfed_neppc/index.html#applying-a-projection-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Applying a Projection",
     "text": "Applying a Projection"
   },
   {
     "objectID": "bostonfed_neppc/index.html#styling",
     "href": "bostonfed_neppc/index.html#styling",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Styling",
     "text": "Styling\n\nggplot(states_sf) +\n  geom_sf(fill = \"dodgerblue\", color = \"white\", linewidth = 0.3) +\n  coord_sf(crs = 5070) +\n  theme_void()\n\n\ntheme_void() removes axes, gridlines, and background – almost always the right choice for a finished map."
   },
   {
     "objectID": "bostonfed_neppc/index.html#styling-output",
     "href": "bostonfed_neppc/index.html#styling-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Styling",
     "text": "Styling"
   },
   {
     "objectID": "bostonfed_neppc/index.html#zooming-in-new-england",
     "href": "bostonfed_neppc/index.html#zooming-in-new-england",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Zooming In: New England",
     "text": "Zooming In: New England\nAn sf object filters like any data frame, so a regional map is one filter() away.\n\nne_states &lt;- c(\"CT\", \"ME\", \"MA\", \"NH\", \"RI\", \"VT\")\n\nne_sf          &lt;- states_sf   %&gt;% filter(STUSPS %in% ne_states)\nne_counties_sf &lt;- counties_sf %&gt;% filter(STUSPS %in% ne_states)\n\nne_crs &lt;- 26986  # NAD83 / Massachusetts State Plane (Mainland), in meters\n\n\n\nggplot() sets the map extent from the data, so the map zooms to New England on its own\n5070 is centered on the middle of the country (96°W), so New England comes out tilted. A projection centered on the region (71.5°W) sits it upright"
   },
   {
     "objectID": "bostonfed_neppc/index.html#real-data-lace",
     "href": "bostonfed_neppc/index.html#real-data-lace",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Real Data: LACE",
     "text": "Real Data: LACE\nNew from the Census Bureau: county-level estimates of households without air conditioning.\n\nlace &lt;- read_csv(\"https://www2.census.gov/programs-surveys/demo/datasets/lace/2023/LACE_23_County.csv\") %&gt;%\n  mutate(GEOID = paste0(STATE, COUNTY))\n\nlace_map &lt;- ne_counties_sf %&gt;%\n  left_join(lace, by = \"GEOID\")\n\nThis is the standard workflow: get boundaries from tigris, join your data on GEOID, map it.\n\nGEOID is the 5-character FIPS code: 2-digit state + 3-digit county, always zero-padded. This is the universal join key for any Census-derived county data. Northern New England has some of the lowest AC adoption in the country, which matters more every summer."
   },
   {
     "objectID": "bostonfed_neppc/index.html#building-the-map-incrementally",
     "href": "bostonfed_neppc/index.html#building-the-map-incrementally",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Building the Map Incrementally",
     "text": "Building the Map Incrementally\n\nggplot(lace_map) +\n  geom_sf(aes(fill = NO_AC_PE/100), color = \"white\", linewidth = 0.1) +\n  geom_sf(data = ne_sf, fill = NA, color = \"black\", linewidth = 0.3) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_distiller(\n    palette = \"YlOrRd\", direction = 1,\n    labels = percent, name = \"Share without A/C\"\n  ) +\n  theme_void() +\n  theme(legend.position = \"right\",\n        plot.title = element_text(face = \"bold\", hjust = .5)) +\n  labs(title = \"Households without Air Conditioning by County (2023)\")\n\n\n\n[Live demo.] In demo_script.R, start with most of these arguments commented out. Uncomment one at a time so the audience can see what each piece contributes to the finished map."
   },
   {
     "objectID": "bostonfed_neppc/index.html#building-the-map-incrementally-output",
     "href": "bostonfed_neppc/index.html#building-the-map-incrementally-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Building the Map Incrementally",
     "text": "Building the Map Incrementally"
   },
   {
     "objectID": "bostonfed_neppc/index.html#color-scale-options",
     "href": "bostonfed_neppc/index.html#color-scale-options",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Color Scale Options",
     "text": "Color Scale Options\n\n# Sequential (one hue, light to dark)\nscale_fill_distiller(palette = \"YlOrRd\", direction = 1)\nscale_fill_viridis_c(option = \"rocket\")\n\n# Diverging (two hues, use when 0 means something)\nscale_fill_distiller(palette = \"RdBu\", direction = 1)\n\n# Right-skewed data: log-transform the scale\nscale_fill_viridis_c(trans = \"log10\", labels = scales::comma)\n\n\nAvoid rainbow palettes (rainbow(), jet). They are not perceptually uniform and create false visual boundaries in your data.\n\n\nColorBrewer (colorbrewer2.org) — designed by cartographer Cynthia Brewer, it provides rigorously tested sequential, diverging, and qualitative palettes optimized for maps. No need to reinvent the wheel; the cartographers already laid the groundwork."
   },
   {
     "objectID": "bostonfed_neppc/index.html#tidycensus",
     "href": "bostonfed_neppc/index.html#tidycensus",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "tidycensus",
     "text": "tidycensus\ntidycensus pulls Census Bureau data directly into R, with geometry attached if you want it.\n\n# one-time setup -- free key at api.census.gov/data/key_signup.html\ncensus_api_key(\"YOUR_KEY_HERE\", install = TRUE)\n\nCovers: Decennial Census, ACS 1-year and 5-year, and more\n\nACS data is estimated, not a headcount. The smaller the geography, the larger the margin of error. A tract-level estimate has a much wider confidence interval than a county-level one, and small New England towns are noisier still."
   },
   {
     "objectID": "bostonfed_neppc/index.html#finding-variables",
     "href": "bostonfed_neppc/index.html#finding-variables",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Finding Variables",
     "text": "Finding Variables\n\nv24 &lt;- load_variables(2024, \"acs5\", cache = TRUE)\n\n\nv24 %&gt;%\n  filter(str_detect(concept, regex(\"heating fuel\", ignore_case = TRUE))) %&gt;%\n  select(name, label, concept)\n\n\n\n# A tibble: 34 × 3\n   name       label                                                      concept\n   &lt;chr&gt;      &lt;chr&gt;                                                      &lt;chr&gt;  \n 1 B25040_001 Estimate!!Total:                                           House …\n 2 B25040_002 Estimate!!Total:!!Utility gas                              House …\n 3 B25040_003 Estimate!!Total:!!Bottled or tank gas (propane, butane, e… House …\n 4 B25040_004 Estimate!!Total:!!Electricity                              House …\n 5 B25040_005 Estimate!!Total:!!Fuel oil, kerosene, etc.                 House …\n 6 B25040_006 Estimate!!Total:!!Coal or coke                             House …\n 7 B25040_007 Estimate!!Total:!!Wood                                     House …\n 8 B25040_008 Estimate!!Total:!!Solar energy                             House …\n 9 B25040_009 Estimate!!Total:!!Other fuel                               House …\n10 B25040_010 Estimate!!Total:!!No fuel used                             House …\n# ℹ 24 more rows\n\n\nThere are ~28,000 ACS 5-year variables. load_variables() + str_detect() is how you find what you need."
   },
   {
     "objectID": "bostonfed_neppc/index.html#pulling-heating-fuel-data-with-geometry",
     "href": "bostonfed_neppc/index.html#pulling-heating-fuel-data-with-geometry",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Pulling Heating Fuel Data with Geometry",
     "text": "Pulling Heating Fuel Data with Geometry\n\nheating_oil &lt;- get_acs(\n  geography = \"county\",\n  state     = ne_states,\n  variables = c(oil   = \"B25040_005\",\n                total = \"B25040_001\"),\n  year      = 2024,\n  geometry  = TRUE\n) %&gt;%\n  select(GEOID, NAME, variable, estimate) %&gt;%\n  pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n  mutate(oil_pct = oil / total)\n\ngeometry = TRUE is the killer feature: one call returns data and boundaries together.\n\nB25040_005 is “Fuel oil, kerosene, etc.” New England is the one region of the country where heating oil is still a mainstream fuel, which ties household budgets directly to global distillate prices every winter."
   },
   {
     "objectID": "bostonfed_neppc/index.html#heating-oil-dependence-by-county",
     "href": "bostonfed_neppc/index.html#heating-oil-dependence-by-county",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Heating Oil Dependence by County",
     "text": "Heating Oil Dependence by County\n\nggplot(heating_oil) +\n  geom_sf(aes(fill = oil_pct), color = \"white\", linewidth = 0.1) +\n  geom_sf(data = ne_sf, fill = NA, color = \"black\", linewidth = 0.3) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_viridis_c(\n    name = \"Share of households\\nheating with fuel oil\",\n    labels = percent_format(accuracy = 1),\n    option = \"rocket\",\n    direction = -1\n  ) +\n  theme_void(base_family = \"Verdana\") +\n  theme(legend.title = element_text(face = \"bold\"),\n        plot.title = element_text(face = \"bold\", hjust = .5),\n        plot.subtitle = element_text(hjust = .5)) +\n  labs(title = \"Heating Oil Dependence by County\",\n       subtitle = \"2020-2024 5-year ACS Estimates\")"
   },
   {
     "objectID": "bostonfed_neppc/index.html#heating-oil-dependence-by-county-output",
     "href": "bostonfed_neppc/index.html#heating-oil-dependence-by-county-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Heating Oil Dependence by County",
     "text": "Heating Oil Dependence by County"
   },
   {
     "objectID": "bostonfed_neppc/index.html#going-smaller-census-tracts",
     "href": "bostonfed_neppc/index.html#going-smaller-census-tracts",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Going Smaller: Census Tracts",
     "text": "Going Smaller: Census Tracts\nChange geography = \"county\" to geography = \"tract\":\n\nget_acs(\n  geography = \"tract\", state = \"ME\",\n  variables = c(oil = \"B25040_005\", total = \"B25040_001\"),\n  year = 2024, geometry = TRUE\n) %&gt;%\n  select(GEOID, NAME, variable, estimate) %&gt;%\n  pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n  mutate(oil_pct = oil / total) %&gt;%\n  ggplot() +\n  geom_sf(aes(fill = oil_pct), color = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_viridis_c(option = \"A\", direction = -1,\n                       name = \"Share heating\\nwith fuel oil\",\n                       labels = percent_format(accuracy = 1),\n                       na.value = \"grey90\") +\n  theme_void() +\n  labs(title = \"Heating Oil Dependence by Census Tract, Maine\",\n       subtitle = \"2020-2024 5-year ACS Estimates\")\n\n\n\nEverything is the same except geography and state. tidycensus supports county, tract, block group, place, county subdivision, ZCTA, and more. Portland and Bangor stand out as the places where natural gas service reaches."
   },
   {
     "objectID": "bostonfed_neppc/index.html#going-smaller-census-tracts-output",
     "href": "bostonfed_neppc/index.html#going-smaller-census-tracts-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Going Smaller: Census Tracts",
     "text": "Going Smaller: Census Tracts"
   },
   {
     "objectID": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut",
     "href": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "A New England Quirk: Connecticut",
     "text": "A New England Quirk: Connecticut\nIn 2022 the Census Bureau replaced Connecticut’s 8 counties with 9 planning regions.\n\nct_2019 &lt;- counties(state = \"CT\", cb = TRUE, year = 2019)\nct_2024 &lt;- counties(state = \"CT\", cb = TRUE, year = 2024)\n\nct_map &lt;- function(x, title) {\n  ggplot(x) +\n    geom_sf(fill = \"#dfe7f2\", color = \"#1b365d\", linewidth = 0.6) +\n    geom_sf_text(aes(label = GEOID), size = 5) +\n    coord_sf(crs = ne_crs) +\n    theme_void() +\n    labs(title = title)\n}\n\nct_map(ct_2019, \"2019: 8 counties\") + ct_map(ct_2024, \"2024: 9 planning regions\")\n\n\n\nThe boundaries and the GEOIDs changed (09001 → 09110–09190), so any county panel that spans 2022 breaks in Connecticut.\n\nMost economists find this out when a merge silently drops Connecticut. The Census Bureau publishes a crosswalk, but for a lot of work the better answer is to use towns, which did not change. That’s next."
   },
   {
     "objectID": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut-output",
     "href": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "A New England Quirk: Connecticut",
     "text": "A New England Quirk: Connecticut"
   },
   {
     "objectID": "bostonfed_neppc/index.html#towns-county-subdivisions",
     "href": "bostonfed_neppc/index.html#towns-county-subdivisions",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Towns: County Subdivisions",
     "text": "Towns: County Subdivisions\nIn New England, towns are the unit that matters. Census calls them county subdivisions.\n\nwfh_towns &lt;- function(year, geometry = FALSE) {\n  map_dfr(ne_states, \\(st) get_acs(\n    geography = \"county subdivision\", state = st, year = year,\n    variables = c(wfh = \"B08301_021\", workers = \"B08301_001\"),\n    geometry = geometry\n  )) %&gt;%\n    select(GEOID, NAME, variable, estimate) %&gt;%\n    pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n    filter(workers &gt; 0) %&gt;%\n    mutate(wfh_pct = wfh / workers)\n}\n\nwfh_2019 &lt;- wfh_towns(2019)\nwfh_2024 &lt;- wfh_towns(2024, geometry = TRUE)\n\nget_acs() only fetches county subdivision geometry one state at a time, so we loop with map_dfr()."
   },
   {
     "objectID": "bostonfed_neppc/index.html#joining-across-the-connecticut-break",
     "href": "bostonfed_neppc/index.html#joining-across-the-connecticut-break",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Joining Across the Connecticut Break",
     "text": "Joining Across the Connecticut Break\n\nsum(!wfh_2024$GEOID %in% wfh_2019$GEOID)\n\n[1] 182\n\n\n\nA town GEOID embeds its county, so every Connecticut town “moved.” The fix is to join on state FIPS + the 5-digit town code, which never changed:\n\ntown_key &lt;- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))\n\nwfh_towns_sf &lt;- wfh_2024 %&gt;%\n  mutate(key = town_key(GEOID)) %&gt;%\n  left_join(wfh_2019 %&gt;% transmute(key = town_key(GEOID), wfh_pct_2019 = wfh_pct),\n            by = \"key\") %&gt;%\n  rename(wfh_pct_2024 = wfh_pct)"
   },
   {
     "objectID": "bostonfed_neppc/index.html#finding-better-breaks-jenks",
     "href": "bostonfed_neppc/index.html#finding-better-breaks-jenks",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Finding Better Breaks: Jenks",
     "text": "Finding Better Breaks: Jenks\nSkewed data looks like one color with a linear scale. Jenks natural breaks fix that.\n\ncombined &lt;- c(wfh_towns_sf$wfh_pct_2019, wfh_towns_sf$wfh_pct_2024)\n\nbrks &lt;- classIntervals(combined[!is.na(combined)], n = 5, style = \"jenks\")$brks %&gt;%\n  round(2)\n\npal &lt;- brewer.pal(length(brks), \"YlGnBu\")\n\nUsing the combined distribution ensures both maps share the same color scale."
   },
   {
     "objectID": "bostonfed_neppc/index.html#keeping-web-maps-light",
     "href": "bostonfed_neppc/index.html#keeping-web-maps-light",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Keeping Web Maps Light",
     "text": "Keeping Web Maps Light\nInteractive maps ship every vertex to the browser. Simplify what the widget embeds:\n\nwfh_web &lt;- wfh_towns_sf %&gt;%\n  st_transform(4326) %&gt;%\n  ms_simplify(keep = 0.35, keep_shapes = TRUE)\n\n\nkeep = 0.35 keeps 35% of the vertices; shared borders stay shared, so towns still tile\nKeep full resolution for analysis and static maps"
   },
   {
     "objectID": "bostonfed_neppc/index.html#comparing-maps-with-compare",
     "href": "bostonfed_neppc/index.html#comparing-maps-with-compare",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Comparing Maps with compare()",
     "text": "Comparing Maps with compare()\n\nwfh_map &lt;- function(column, title) {\n  maplibre(bounds = ne_sf, style = carto_style(\"voyager\")) %&gt;%\n    add_source(id = \"towns\", data = wfh_web) %&gt;%\n    add_fill_layer(id = column, source = \"towns\",\n      fill_color = interpolate(column = column,\n                               values = brks, stops = pal, na_color = \"lightgrey\"),\n      fill_opacity = 0.85, tooltip = \"NAME\") %&gt;%\n    add_line_layer(id = \"states\", source = ne_sf, line_width = .5) %&gt;%\n    add_continuous_legend(title, values = percent(brks), colors = pal,\n                          position = \"top-left\")\n}\n\ncompare(wfh_map(\"wfh_pct_2019\", \"Work from home, 2015-2019\"),\n        wfh_map(\"wfh_pct_2024\", \"Work from home, 2020-2024\"),\n        height = \"900px\")\n\n\n\nDrag the slider. Remote work roughly doubled nearly everywhere, but look at the ring around Boston and the Upper Valley versus the old mill towns. Tiny towns swing wildly because the ACS margins of error are huge there; zoom in and hover to show one."
   },
   {
     "objectID": "bostonfed_neppc/index.html#comparing-maps-with-compare-output",
     "href": "bostonfed_neppc/index.html#comparing-maps-with-compare-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Comparing Maps with compare()",
     "text": "Comparing Maps with compare()"
   },
   {
     "objectID": "bostonfed_neppc/index.html#from-table-to-map",
     "href": "bostonfed_neppc/index.html#from-table-to-map",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "From Table to Map",
-    "text": "From Table to Map\nAny table with latitude and longitude columns can become a spatial dataset.\n\nschools &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv\")\nglimpse(schools)\n\n\n\nRows: 4,603\nColumns: 8\n$ ncessch   &lt;chr&gt; \"090000201136\", \"090000201137\", \"090000201138\", \"09000020113…\n$ name      &lt;chr&gt; \"A. I. Prince Technical High School\", \"Bullard-Havens Techni…\n$ city      &lt;chr&gt; \"Hartford\", \"Bridgeport\", \"New Britain\", \"Groton\", \"Hamden\",…\n$ state     &lt;chr&gt; \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", …\n$ county    &lt;chr&gt; \"Capitol Planning Region\", \"Greater Bridgeport Planning Regi…\n$ locale    &lt;chr&gt; \"City\", \"City\", \"Suburb\", \"Rural\", \"Suburb\", \"Suburb\", \"Subu…\n$ latitude  &lt;dbl&gt; 41.74248, 41.19971, 41.68677, 41.34212, 41.34246, 41.33504, …\n$ longitude &lt;dbl&gt; -72.70677, -73.16397, -72.80608, -72.01666, -72.94175, -73.0…\n\n\n\nSource: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES’s urban-centric classification: city, suburb, town, rural."
+    "text": "From Table to Map\nAny table with latitude and longitude columns can become a spatial dataset.\n\nschools &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv\")\nglimpse(schools)\n\n\n\nRows: 4,603\nColumns: 8\n$ ncessch   &lt;chr&gt; \"090000201136\", \"090000201137\", \"090000201138\", \"09000020113…\n$ name      &lt;chr&gt; \"A. I. Prince Technical High School\", \"Bullard-Havens Techni…\n$ city      &lt;chr&gt; \"Hartford\", \"Bridgeport\", \"New Britain\", \"Groton\", \"Hamden\",…\n$ state     &lt;chr&gt; \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", …\n$ county    &lt;chr&gt; \"Capitol Planning Region\", \"Greater Bridgeport Planning Regi…\n$ locale    &lt;chr&gt; \"City\", \"City\", \"Suburb\", \"Rural\", \"Suburb\", \"Suburb\", \"Subu…\n$ latitude  &lt;dbl&gt; 41.74248, 41.19971, 41.68677, 41.34212, 41.34246, 41.33504, …\n$ longitude &lt;dbl&gt; -72.70677, -73.16397, -72.80608, -72.01666, -72.94175, -73.0…\n\n\n\nSource: NCES EDGE Public School Locations, 2024-25, filtered to New England and reposted on my site so the slides keep working.\n\n\nSource: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES’s urban-centric classification: city, suburb, town, rural."
   },
   {
     "objectID": "bostonfed_neppc/index.html#st_as_sf-adding-geometry",
     "href": "bostonfed_neppc/index.html#st_as_sf-adding-geometry",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "st_as_sf(): Adding Geometry",
     "text": "st_as_sf(): Adding Geometry\n\nschools_sf &lt;- schools %&gt;%\n  st_as_sf(coords = c(\"longitude\", \"latitude\"), crs = 4326, remove = FALSE) %&gt;%\n  st_transform(crs = ne_crs) %&gt;%\n  mutate(locale = factor(locale, levels = c(\"City\", \"Suburb\", \"Town\", \"Rural\")))\n\nst_as_sf() turns lat/lon columns into a geometry column. After that, it’s a normal sf object."
   },
   {
     "objectID": "bostonfed_neppc/index.html#public-schools-by-locale",
     "href": "bostonfed_neppc/index.html#public-schools-by-locale",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Public Schools by Locale",
     "text": "Public Schools by Locale\n\nggplot() +\n  geom_sf(data = ne_sf, fill = \"white\", color = \"black\", linewidth = .25) +\n  geom_sf(data = schools_sf, aes(color = locale), size = 1, alpha = .7) +\n  scale_color_manual(values = c(\"#e41a1c\", \"#984ea3\", \"#e6ab02\", \"#377eb8\"), name = \"Locale\") +\n  coord_sf(crs = ne_crs) +\n  theme_void(base_family = \"Verdana\") +\n  theme(legend.title = element_text(face = \"bold\"),\n        plot.subtitle = element_text(hjust = .5),\n        plot.title = element_text(face = \"bold\", hjust = .5)) +\n  guides(color = guide_legend(override.aes = list(size = 4))) +\n  labs(title = \"New England Public Schools\",\n       subtitle = \"NCES Locale Classification, 2024-25\")"
   },
   {
     "objectID": "bostonfed_neppc/index.html#public-schools-by-locale-output",
     "href": "bostonfed_neppc/index.html#public-schools-by-locale-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Public Schools by Locale",
     "text": "Public Schools by Locale"
   },
   {
     "objectID": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl",
     "href": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Categorical Point Maps with mapgl",
     "text": "Categorical Point Maps with mapgl\n\ngrocery_stores &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/grocery_stores.csv\") %&gt;%\n  st_as_sf(wkt = \"geometry_wkt\", crs = 4326) %&gt;%\n  mutate(tooltip = glue(\"&lt;b&gt;{name}&lt;/b&gt;&lt;br&gt;{city_name}, {state}\"))\n\ngrocers &lt;- c(\"Market Basket\", \"Hannaford\", \"Stop & Shop\", \"Shaw's\", \"Price Chopper\")\ngrocer_colors &lt;- c(\"#c8102e\", \"#5a8f29\", \"#6c2c91\", \"#0072ce\", \"#f39200\")\n\nmaplibre(style = carto_style(\"positron\"), bounds = ne_sf) %&gt;%\n  add_circle_layer(\n    id = \"poi-grocery\", source = grocery_stores,\n    circle_color = match_expr(\"name\", values = grocers, stops = grocer_colors),\n    circle_radius = 5, circle_stroke_color = \"#ffffff\",\n    circle_stroke_width = .6, circle_opacity = 0.85, tooltip = \"tooltip\"\n  ) %&gt;%\n  add_line_layer(id = \"states\", source = ne_sf, line_width = .5) %&gt;%\n  add_categorical_legend(\n    legend_title = \"New England Supermarket Chains\",\n    values = grocers, colors = grocer_colors,\n    patch_shape = \"circle\", position = \"bottom-right\",\n    layer_id = \"poi-grocery\", interactive = TRUE\n  )\n\n\n\nSource: Overture Maps Foundation. Click the legend entries to toggle chains. The territories barely overlap: Stop & Shop in southern New England, Hannaford in Maine, Price Chopper along the New York border, Market Basket radiating out of the Merrimack Valley."
   },
   {
     "objectID": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl-output",
     "href": "bostonfed_neppc/index.html#categorical-point-maps-with-mapgl-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Categorical Point Maps with mapgl",
     "text": "Categorical Point Maps with mapgl"
   },
   {
     "objectID": "bostonfed_neppc/index.html#dunkin-vs.-starbucks",
     "href": "bostonfed_neppc/index.html#dunkin-vs.-starbucks",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Dunkin’ vs. Starbucks",
     "text": "Dunkin’ vs. Starbucks\n\ncoffee_shops &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv\") %&gt;%\n  st_as_sf(wkt = \"geometry_wkt\", crs = 4326) %&gt;%\n  mutate(tooltip = glue(\"&lt;b&gt;{name}&lt;/b&gt;&lt;br&gt;{city_name}, {state}\"))\n\nmaplibre(style = carto_style(\"positron\"), bounds = ne_sf) %&gt;%\n  add_circle_layer(\n    id           = \"poi-coffee\",\n    source       = coffee_shops,\n    circle_color = match_expr(\n      \"name\",\n      values = c(\"Dunkin'\", \"Starbucks\"),\n      stops  = c(\"#FF671F\", \"#00704A\")\n    ),\n    circle_radius       = 4,\n    circle_stroke_color = \"white\",\n    circle_stroke_width = .4,\n    circle_opacity      = 0.8,\n    tooltip             = \"tooltip\"\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"Coffee Chains\",\n    values       = c(\"Dunkin'\", \"Starbucks\"),\n    colors       = c(\"#FF671F\", \"#00704A\"),\n    patch_shape  = \"circle\",\n    position     = \"bottom-right\",\n    layer_id     = \"poi-coffee\",\n    interactive  = TRUE\n  )\n\n\n\nSource: Overture Maps Foundation. Roughly 2,700 Dunkin’ locations to 750 Starbucks across the region. Toggle Dunkin’ off to see how Starbucks hugs the interstates and the wealthier Boston suburbs."
   },
   {
     "objectID": "bostonfed_neppc/index.html#dunkin-vs.-starbucks-output",
     "href": "bostonfed_neppc/index.html#dunkin-vs.-starbucks-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Dunkin’ vs. Starbucks",
     "text": "Dunkin’ vs. Starbucks"
   },
   {
     "objectID": "bostonfed_neppc/index.html#st_intersection-points-in-polygons",
     "href": "bostonfed_neppc/index.html#st_intersection-points-in-polygons",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "st_intersection: Points in Polygons",
     "text": "st_intersection: Points in Polygons\n\ntown_pop_2020 &lt;- map_dfr(ne_states, \\(st) get_decennial(\n  geography = \"county subdivision\", state = st,\n  variables = \"P1_001N\", year = 2020, geometry = TRUE\n)) %&gt;%\n  filter(value &gt; 0) %&gt;%\n  st_transform(ne_crs) %&gt;%\n  select(town_id = GEOID, town = NAME, pop20 = value)\n\ndunkin_by_town &lt;- coffee_shops %&gt;%\n  filter(name == \"Dunkin'\") %&gt;%\n  st_transform(ne_crs) %&gt;%\n  st_intersection(town_pop_2020) %&gt;%\n  st_drop_geometry() %&gt;%\n  count(town_id, name = \"dunkins\")\n\ndunkin_sf &lt;- town_pop_2020 %&gt;%\n  left_join(dunkin_by_town, by = \"town_id\") %&gt;%\n  replace_na(list(dunkins = 0)) %&gt;%\n  mutate(dunkins_per_10k = dunkins / pop20 * 10000)"
   },
   {
     "objectID": "bostonfed_neppc/index.html#raw-counts-vs-per-capita",
     "href": "bostonfed_neppc/index.html#raw-counts-vs-per-capita",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Raw Counts vs Per Capita",
     "text": "Raw Counts vs Per Capita\n\np1 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_viridis_c(option = \"mako\", name = \"Dunkin' locations\",\n                       trans = \"log10\", direction = -1, na.value = \"gray95\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Raw counts\")\n\np2 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_distiller(palette = \"Oranges\", name = \"Per 10,000 residents\",\n                       direction = 1, na.value = \"white\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Per capita\")\n\np1 + p2\n\n\n\nRaw counts favor dense, populous places: Boston has 131 Dunkin’s. Per capita, the leaders are small towns on highway exits, like Tilton NH on I-93, where travelers inflate the numerator. Always normalize for a choropleth unless you’re specifically making a point about total volume, and think about whose population the denominator really is."
   },
   {
     "objectID": "bostonfed_neppc/index.html#raw-counts-vs-per-capita-output",
     "href": "bostonfed_neppc/index.html#raw-counts-vs-per-capita-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Raw Counts vs Per Capita",
     "text": "Raw Counts vs Per Capita"
   },
   {
     "objectID": "bostonfed_neppc/index.html#buffer-analysis-st_buffer",
     "href": "bostonfed_neppc/index.html#buffer-analysis-st_buffer",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Buffer Analysis: st_buffer",
     "text": "Buffer Analysis: st_buffer\n\nmaine_grocery_buffers &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\") %&gt;%\n  st_transform(26919) %&gt;%\n  st_buffer(10 * 1609.34) %&gt;%\n  st_transform(4326)\n\nmaplibre(bounds = filter(ne_sf, STUSPS == \"ME\"),\n         style = carto_style(\"positron\")) %&gt;%\n  add_fill_layer(\n    id = \"buffers\", source = maine_grocery_buffers,\n    fill_color = \"#202020\", fill_opacity = 0.4\n  )\n\n\nst_buffer() creates a polygon a fixed distance around each point. CRS 26919 (UTM zone 19N) uses meters, so 10 miles = 16,093 meters.\n\nEverything outside the gray is more than 10 miles from a major supermarket chain. That’s about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren’t in this chain-only dataset."
   },
   {
     "objectID": "bostonfed_neppc/index.html#buffer-analysis-st_buffer-output",
     "href": "bostonfed_neppc/index.html#buffer-analysis-st_buffer-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Buffer Analysis: st_buffer",
     "text": "Buffer Analysis: st_buffer"
   },
   {
     "objectID": "bostonfed_neppc/index.html#from-dense-points-to-heatmap",
     "href": "bostonfed_neppc/index.html#from-dense-points-to-heatmap",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "From Dense Points to Heatmap",
     "text": "From Dense Points to Heatmap\n\nma_dunkin &lt;- coffee_shops %&gt;%\n  filter(state == \"MA\", name == \"Dunkin'\") %&gt;%\n  st_jitter(factor = 0.0001)\n\nmaplibre(style = carto_style(\"positron\"),\n         bounds = filter(ne_sf, STUSPS == \"MA\")) %&gt;%\n  add_circle_layer(\n    id = \"poi-dunkin\", source = ma_dunkin,\n    circle_color = \"#FF671F\", circle_stroke_color = \"white\", circle_stroke_width = 1\n  ) %&gt;%\n  add_heatmap_layer(\n    id = \"heatmap\", source = ma_dunkin, heatmap_radius = 25,\n    heatmap_color = interpolate(\n      property = \"heatmap-density\", values = seq(0, 1, 0.2),\n      stops = c(\"transparent\", magma(5))\n    )\n  )"
   },
   {
     "objectID": "bostonfed_neppc/index.html#from-dense-points-to-heatmap-output",
     "href": "bostonfed_neppc/index.html#from-dense-points-to-heatmap-output",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "From Dense Points to Heatmap",
     "text": "From Dense Points to Heatmap"
   },
   {
     "objectID": "bostonfed_neppc/index.html#more-things-sf-can-do",
     "href": "bostonfed_neppc/index.html#more-things-sf-can-do",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "More Things sf Can Do",
     "text": "More Things sf Can Do\nst_distance()        # distance between features (in CRS units)\nst_nearest_feature() # index of the nearest feature in another layer\nst_centroid()        # geometric center of a polygon\nst_area()            # area of a polygon (in CRS units)\nst_union()           # merge / dissolve geometries into one\nst_bbox()            # bounding box of a layer\nst_crop()            # clip features to a rectangular extent\nst_within()          # is feature A fully inside feature B?\nst_touches()         # do features share a boundary?\nsf cheat sheet: rstudio.github.io/cheatsheets/sf.pdf"
   },
   {
     "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r",
     "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "More Examples of Spatial Data Visualization in R",
     "text": "More Examples of Spatial Data Visualization in R"
   },
   {
     "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-1",
     "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-1",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "More Examples of Spatial Data Visualization in R",
     "text": "More Examples of Spatial Data Visualization in R"
   },
   {
     "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-2",
     "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-2",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "More Examples of Spatial Data Visualization in R",
     "text": "More Examples of Spatial Data Visualization in R"
   },
   {
     "objectID": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-3",
     "href": "bostonfed_neppc/index.html#more-examples-of-spatial-data-visualization-in-r-3",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "More Examples of Spatial Data Visualization in R",
     "text": "More Examples of Spatial Data Visualization in R"
   },
   {
     "objectID": "bostonfed_neppc/index.html#what-we-covered",
     "href": "bostonfed_neppc/index.html#what-we-covered",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "What We Covered",
     "text": "What We Covered\n\nMapping basics: vector vs. raster data, coordinate reference systems, map types\nggplot2 maps: tigris for boundaries, geom_sf(), projections, color scales, choropleth maps\nCensus data: tidycensus with geometry, counties to tracts to towns, Connecticut’s planning regions, classification breaks, side-by-side map comparison\nPoint data and GIS operations: st_as_sf(), categorical styling, spatial joins, counts vs. rates, buffer analysis, heatmaps"
   },
   {
     "objectID": "bostonfed_neppc/index.html#thank-you",
     "href": "bostonfed_neppc/index.html#thank-you",
-    "title": "Introduction to Maps",
+    "title": "Mapping in R",
     "section": "Thank You",
-    "text": "Thank You\nAndrew Van Leuven University of Vermont\nandrew.vanleuven@uvm.edu\nhttps://andrewvanleuven.com\n\nQuestions?\n\nThank Jeff and the NEPPC team."
+    "text": "Thank You\nAndrew Van Leuven University of Vermont\nandrew.vanleuven@uvm.edu\nhttps://andrewvanleuven.com\n\nWith thanks to the Boston Fed’s New England Public Policy Center for hosting.\n\n\nQuestions?\n\nThank Jeff and the NEPPC team."
   },
   {
     "objectID": "about.html",
