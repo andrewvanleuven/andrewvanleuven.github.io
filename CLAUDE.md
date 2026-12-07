@@ -50,6 +50,8 @@ The two revealjs decks, `aaea_webinar` and `bostonfed_neppc`, are pinned the sam
 
 To confirm a render actually did the work: check that the figure PNG mtimes are newer than the `.qmd`, and that `_freeze/posts/<post>/index/execute-results/html.json` contains the new code under `result.markdown`.
 
+**Adding or removing a chunk renames frozen figures.** Unnamed chunks produce `figure-revealjs/unnamed-chunk-N-1.png`, so inserting a chunk shifts every later N. The render writes the new files but leaves the old ones on disk, so after a structural edit compare what `html.json` references against `git ls-files` on the figure folder: commit the new names, `git rm` the ones nothing references. New htmlwidget dependencies (DT, for example) land in `_freeze/site_libs/`, which is tracked, so commit those too.
+
 ## Publishing
 
 `quarto publish gh-pages` builds the site, commits it to the local `gh-pages` branch, and pushes. **Its push fails on this repo** and has done so consistently once the payload passes roughly 17 MB:
@@ -79,6 +81,10 @@ git rev-list --count origin/gh-pages..gh-pages   # must be 0
 
 Pushing by explicit URL does not update the `origin/*` tracking refs, which is why the fetch above is needed before the count means anything.
 
+Small publishes go through on their own. On 7 December 2026, five consecutive `quarto publish gh-pages --no-prompt --no-browser` runs for deck edits (each a few MB, one including a 4.3 MB PMTiles file) pushed without falling back to HTTPS. Verify anyway. Quarto may also print `error: the following files have local modifications` from its temporary worktree; that is harmless if the `HEAD -> gh-pages` line follows.
+
+After the push, GitHub Pages takes a minute or two to deploy (`gh run list -R andrewvanleuven/andrewvanleuven.github.io -L 1`), and its CDN can serve the old page for several minutes after that, even with a cache-busting query string. Check `git show gh-pages:<path>` to confirm what was published before concluding a deploy failed.
+
 ## Keeping the repo small
 
 `.git` is around 270 MB and one file is most of it. `_freeze/posts/03_2026_popest/index/execute-results/html.json` is **52 MB**, over GitHub's 50 MB warning threshold, because that post embeds full county geometry in its mapgl widgets. The file is not growing, but every re-execution writes a *new* 52 MB blob into history permanently, since mapgl regenerates widget ids on each run. Hence the freeze pins above.
@@ -89,6 +95,18 @@ For new posts with interactive maps:
 - **Simplify the boundaries.** `rmapshaper::ms_simplify(keep = 0.35, keep_shapes = TRUE)` cuts roughly a third of the payload and preserves shared borders, so counties still tile with no slivers. Below about 0.35 the savings flatten out while coastlines like the Mississippi delta visibly polygonise. Keep full resolution for the analysis and any static maps; simplify only what the widgets embed.
 - Static ggplot maps cost nothing by comparison, since only the PNG ships.
 
+### Large point layers: PMTiles instead of embedded GeoJSON
+
+For hundreds of thousands of points, don't embed them in the widget at all. Build a PMTiles file with tippecanoe (`brew install tippecanoe`), put it next to the post, and load it with `add_pmtiles_source(id, url = "https://andrewvanleuven.github.io/...")`. The widget stays tiny and the browser fetches only the tiles on screen. GitHub Pages answers HTTP range requests (206), which is all PMTiles needs; there is no tile server or API key, so audience load is not a concern. mapgl bundles the pmtiles JS locally and reads the max zoom from the file header, so overzooming past the last tile level works without setting `maxzoom`.
+
+`bostonfed_neppc/data/build_housing_dots.R` is the worked example: one dot per housing unit by tenure, with zoom tiers (1 dot = 50 units below z9, 1 = 10 below z13, 1 = 1 from z13) done as a nested random subset via tippecanoe's per-feature `"tippecanoe":{"minzoom":N}` in GeoJSONSeq, plus `-r1` so tippecanoe does no thinning of its own. Size limits learned the hard way:
+
+- **About 4.4 bytes per point is the floor.** All of New England (6.8 million housing units) came to 47 MB, and still 30 MB or more with `--coalesce` and reduced `-d` detail. New Hampshire alone (648k) is 4.3 MB. Pick the geography to fit, not the compression flags.
+- If the deepest tier's features carry `minzoom` 13, then `-z12` silently drops all of them. Keep `minzoom` at or below `-z`.
+- `tidycensus::as_dot_density()` is fine for a slide but stalls at millions of dots (terra appends points one batch at a time). The build script uses `st_sample(bg, size = bg$units, exact = TRUE)` once per block group, which keeps feature order, so labels can be assigned with `rep()`.
+- Erase water on the wide block groups before pivoting to one row per category; doing it after does the same overlay four times. Clipping each block group against only the large lakes it touches (via `st_intersects`) was far faster than `tigris::erase_water()` against one regionwide union.
+- For 2022+ Connecticut geographies, request `tigris::area_water(year = 2024)` or later. Earlier years are keyed by the old county codes and 404 for planning regions like `09190`.
+
 ## Projections
 
 EPSG 5070 (CONUS Albers) is right for national maps, but it is centered at 96°W, so anything regional in the east comes out visibly tilted. For regional ggplot maps, project to a CRS centered on the region, usually a state plane.
@@ -96,6 +114,28 @@ EPSG 5070 (CONUS Albers) is right for national maps, but it is centered at 96°W
 For New England the blog uses **EPSG 26986** (NAD83 / Massachusetts State Plane Mainland, meters, centered at 71.5°W). `bostonfed_neppc` defines it once as `ne_crs <- 26986` and uses it in every `coord_sf()` and `st_transform()` for the region. There is no official New England-wide CRS; this one is close enough to the middle of the region that states sit upright.
 
 mapgl widgets ignore all of this. They always draw in web mercator, so pass them data in 4326.
+
+## Revealjs decks
+
+`bostonfed_neppc` ("Mapping in R") was presented at the Boston Fed Research Department Seminar on 7 December 2026, hosted with the New England Public Policy Center. Its demo script, `demo_script.R`, is what attendees run, so keep it in sync when a slide's code changes.
+
+Behaviors that cost time on that deck:
+
+- **Text after an `output-location: slide` chunk stays on the code slide**, not the output slide. To put text with an output, give the output its own `##` slide and draw it there with `echo: false` (show the code on the previous slide with `eval: false`, or in a pocket slide).
+- **Fenced divs need blank lines around them.** A `::: {.fragment}` directly under a bullet becomes part of the bullet's text, and a closing `:::` directly under a code chunk's closing fence can leak through as literal `:::`. Quarto warns "This usually indicates a problem with a fenced div".
+- **mapgl `bounds =` can fail on revealjs slides**, leaving the map at zoom 0 when the widget initializes while hidden. Use `center = c(lon, lat), zoom = z` with an explicit `height` instead. MapLibre zoom uses 512 px tiles, so meters per pixel is about `78271 * cos(lat) / 2^zoom`.
+- **To reveal several things on one click**, wrap them in a single `::: {.fragment}`. Mixing explicit `data-fragment-index` with Quarto's automatic incremental fragments orders badly. Lists inside the wrapper need `::: {.nonincremental}`, or each item becomes its own extra click. Table rows can reveal one at a time with a raw HTML `<table>` whose `<tr>` elements have `class="fragment"`.
+- **Pocket slides** (optional detours reachable only by button) live after the Thank You slide as `## Title {#pocket-x visibility="uncounted"}`, with `[Label →](#/pocket-x){.pocket-button}` on the main slide and `[← Back](#/main-slide-id){.pocket-button}` at the top of the pocket slide, so it stays visible through any fragments. The `.pocket-button` CSS is in the deck's setup `<style>` block. If a pocket slide's code defines objects later slides need, keep a copy in place with `include: false`, because chunks run in document order.
+- **`DT::datatable()`** works in revealjs for searchable tables; the deck shrinks it with `.reveal .dataTables_wrapper { font-size: 0.45em; }`.
+
+To check slides without clicking through, screenshot one with headless Chrome. Slide ids come from headings, or set them with `{#id}`. Give maps 30 to 60 seconds of virtual time to load tiles, and run screenshots one at a time; parallel runs came back with blank basemaps.
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+  --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files \
+  --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=40000 \
+  --screenshot=/tmp/slide.png "file://$PWD/_site/bostonfed_neppc/index.html#/slide-id"
+```
 
 ## Known Issues and Fixes
 
