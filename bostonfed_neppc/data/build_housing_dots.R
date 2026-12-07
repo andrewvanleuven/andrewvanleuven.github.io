@@ -1,5 +1,8 @@
-# Builds data/housing_dots.pmtiles: one dot per housing unit in New England,
-# by tenure / vacancy status, from 2020-2024 ACS block groups.
+# Builds data/nh_housing_dots.pmtiles: one dot per housing unit in New
+# Hampshire, by tenure / vacancy status, from 2020-2024 ACS block groups.
+#
+# New Hampshire only because all of New England is 6.8 million dots, and even
+# with --coalesce and reduced detail the tiles come to 30 MB or more.
 #
 # Every dot gets a random draw u. Dots with u < 0.02 appear from zoom 5 (1 dot
 # = 50 units), u < 0.10 from zoom 9 (1 = 10), and the rest from zoom 13 (1 = 1).
@@ -20,11 +23,11 @@ library(tigris)
 options(tigris_use_cache = TRUE)
 set.seed(2026)
 
-ne_states <- c("CT", "ME", "MA", "NH", "RI", "VT")
+states    <- "NH"
 tenure    <- c("Owner-occupied", "Renter-occupied", "Seasonal/vacation", "Other vacant")
 
 bg <- get_acs(
-  geography = "block group", state = ne_states, year = 2024, geometry = TRUE,
+  geography = "block group", state = states, year = 2024, geometry = TRUE,
   variables = c(owner = "B25003_002", renter = "B25003_003",
                 vacant = "B25004_001", seasonal = "B25004_006"),
   output = "wide"
@@ -75,7 +78,7 @@ writeLines(sprintf(
 # -r1 keeps every point at its zooms (no default thinning); the minzoom above
 # does the thinning instead. Tiles stop at z13; the map overzooms past that.
 system2("tippecanoe", c(
-  "-o", "housing_dots.pmtiles", "--force", "-l", "dots", "-q",
+  "-o", "nh_housing_dots.pmtiles", "--force", "-l", "dots", "-q", "--coalesce",
   "-Z5", "-z13", "-r1", "--no-feature-limit", "--no-tile-size-limit",
   "-P", geojsonseq
 ))

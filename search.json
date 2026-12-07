@@ -959,6 +959,27 @@
     "text": "From Dense Points to Heatmap"
   },
   {
+    "objectID": "bostonfed_neppc/index.html#dot-density-maps-as_dot_density",
+    "href": "bostonfed_neppc/index.html#dot-density-maps-as_dot_density",
+    "title": "Mapping in R",
+    "section": "Dot-Density Maps: as_dot_density()",
+    "text": "Dot-Density Maps: as_dot_density()\nPolygons hide what’s inside them. A dot-density map draws one dot per unit, placed at random within its block group.\n\nhousing &lt;- get_acs(\n  geography = \"block group\", state = \"NH\", year = 2024, geometry = TRUE,\n  variables = c(owner  = \"B25003_002\", renter   = \"B25003_003\",\n                vacant = \"B25004_001\", seasonal = \"B25004_006\"),\n  output = \"wide\"\n) %&gt;%\n  transmute(GEOID,\n            `Owner-occupied`    = ownerE,\n            `Renter-occupied`   = renterE,\n            `Seasonal/vacation` = seasonalE,\n            `Other vacant`      = vacantE - seasonalE) %&gt;%\n  pivot_longer(-c(GEOID, geometry), names_to = \"tenure\", values_to = \"units\")\n\ndots &lt;- as_dot_density(housing, value = \"units\", values_per_dot = 1,\n                       group = \"tenure\", erase_water = TRUE)\n\n\nerase_water = TRUE cuts lakes and bays out of each block group first, so no one lives in Lake Winnipesaukee\n\n\nas_dot_density() is Kyle Walker’s, in tidycensus. One dot per housing unit is 648,472 points for New Hampshire, and 6.8 million for all of New England. Caveat for this audience: a dot is not an address. It’s a random location inside the right block group."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#too-many-points-vector-tiles",
+    "href": "bostonfed_neppc/index.html#too-many-points-vector-tiles",
+    "title": "Mapping in R",
+    "section": "Too Many Points? Vector Tiles",
+    "text": "Too Many Points? Vector Tiles\nNew Hampshire alone has 648,472 housing units, far too many points for a browser to load at once. Vector tiles cut the data into small squares, and the map fetches only the ones on screen.\n\ntenure      &lt;- c(\"Owner-occupied\", \"Renter-occupied\", \"Seasonal/vacation\", \"Other vacant\")\ntenure_cols &lt;- c(\"#0072B2\", \"#D55E00\", \"#009E73\", \"#999999\")\n\nmaplibre(style = carto_style(\"positron\"), bounds = filter(ne_sf, STUSPS == \"NH\")) %&gt;%\n  add_pmtiles_source(\n    id  = \"housing\",\n    url = \"https://andrewvanleuven.github.io/bostonfed_neppc/data/nh_housing_dots.pmtiles\"\n  ) %&gt;%\n  add_circle_layer(\n    id = \"dots\", source = \"housing\", source_layer = \"dots\",\n    circle_color   = match_expr(\"tenure\", values = tenure, stops = tenure_cols),\n    circle_radius  = interpolate(property = \"zoom\", values = c(5, 9, 13, 17),\n                                 stops = c(0.6, 1, 1.5, 4)),\n    circle_opacity = 0.8\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"NH housing units, 2020-2024 ACS\",\n    values = tenure, colors = tenure_cols, patch_shape = \"circle\",\n    position = \"bottom-right\", layer_id = \"dots\", interactive = TRUE\n  )\n\n\n\ntippecanoe builds the tiles (script). Zoomed out, 1 dot = 50 units. From zoom 9, 1 = 10. From zoom 13, 1 dot = 1 home.\n\n\nNew Hampshire as a microcosm of New England. Zoom from the state down to a neighborhood. Renters cluster in Manchester, Nashua and Concord; owner-occupied suburbs line the Massachusetts border; seasonal homes ring Lake Winnipesaukee, the Seacoast and the White Mountain ski towns (about 10% of NH housing is seasonal). All of New England would be 6.8 million dots and 30+ MB of tiles, too heavy for a GitHub-hosted site. Toggle owners off in the legend to see renters clearly. Each tier is a random subset of the next, so dots never jump as you zoom."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#too-many-points-vector-tiles-output",
+    "href": "bostonfed_neppc/index.html#too-many-points-vector-tiles-output",
+    "title": "Mapping in R",
+    "section": "Too Many Points? Vector Tiles",
+    "text": "Too Many Points? Vector Tiles"
+  },
+  {
     "objectID": "bostonfed_neppc/index.html#more-things-sf-can-do",
     "href": "bostonfed_neppc/index.html#more-things-sf-can-do",
     "title": "Mapping in R",
