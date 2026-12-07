@@ -669,7 +669,7 @@
     "href": "bostonfed_neppc/index.html#getting-boundary-data",
     "title": "Mapping in R",
     "section": "Getting Boundary Data",
-    "text": "Getting Boundary Data\n\nTIGER/Line files (Topologically Integrated Geographic Encoding and Referencing): the Census Bureau’s authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more\ntigris: an R package that downloads TIGER/Line files directly from the Census API and returns them as sf objects, ready to map\n\n\nstates_sf &lt;- states(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STUSPS %in% c(\"AK\", \"HI\", \"PR\", \"VI\", \"GU\", \"AS\", \"MP\"))\n\ncounties_sf &lt;- counties(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STATEFP %in% c(\"02\", \"15\", \"72\", \"78\", \"66\", \"60\", \"69\"))\n\n\ncb = TRUE: simplified cartographic boundary (better for maps)\nresolution = \"20m\": 1:20,000,000 scale (right for national maps)\nThe filter removes Alaska, Hawaii, and territories\n\n\ntigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use."
+    "text": "Getting Boundary Data\n\nTIGER/Line files (Topologically Integrated Geographic Encoding and Referencing): the Census Bureau’s authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more\n\n\n\ntigris: an R package that downloads TIGER/Line files directly from the Census API and returns them as sf objects, ready to map\n\n\nstates_sf &lt;- states(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STUSPS %in% c(\"AK\", \"HI\", \"PR\", \"VI\", \"GU\", \"AS\", \"MP\"))\n\ncounties_sf &lt;- counties(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STATEFP %in% c(\"02\", \"15\", \"72\", \"78\", \"66\", \"60\", \"69\"))\n\n\n\ncb = TRUE: simplified cartographic boundary (better for maps)\nresolution = \"20m\": 1:20,000,000 scale (right for national maps)\nThe filter removes Alaska, Hawaii, and territories\n\n\ntigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use."
   },
   {
     "objectID": "bostonfed_neppc/index.html#your-first-map",
@@ -844,7 +844,7 @@
     "href": "bostonfed_neppc/index.html#from-table-to-map",
     "title": "Mapping in R",
     "section": "From Table to Map",
-    "text": "From Table to Map\nAny table with latitude and longitude columns can become a spatial dataset.\n\nschools &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv\")\nglimpse(schools)\n\n\n\nRows: 4,603\nColumns: 8\n$ ncessch   &lt;chr&gt; \"090000201136\", \"090000201137\", \"090000201138\", \"09000020113…\n$ name      &lt;chr&gt; \"A. I. Prince Technical High School\", \"Bullard-Havens Techni…\n$ city      &lt;chr&gt; \"Hartford\", \"Bridgeport\", \"New Britain\", \"Groton\", \"Hamden\",…\n$ state     &lt;chr&gt; \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", …\n$ county    &lt;chr&gt; \"Capitol Planning Region\", \"Greater Bridgeport Planning Regi…\n$ locale    &lt;chr&gt; \"City\", \"City\", \"Suburb\", \"Rural\", \"Suburb\", \"Suburb\", \"Subu…\n$ latitude  &lt;dbl&gt; 41.74248, 41.19971, 41.68677, 41.34212, 41.34246, 41.33504, …\n$ longitude &lt;dbl&gt; -72.70677, -73.16397, -72.80608, -72.01666, -72.94175, -73.0…\n\n\n\nSource: NCES EDGE Public School Locations, 2024-25, filtered to New England and reposted on my site so the slides keep working.\n\n\nSource: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES’s urban-centric classification: city, suburb, town, rural."
+    "text": "From Table to Map\nAny table with latitude and longitude columns can become a spatial dataset.\n\nschools &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/public_schools.csv\")\nglimpse(schools)\n\n\n\n\nRows: 4,603\nColumns: 8\n$ ncessch   &lt;chr&gt; \"090000201136\", \"090000201137\", \"090000201138\", \"09000020113…\n$ name      &lt;chr&gt; \"A. I. Prince Technical High School\", \"Bullard-Havens Techni…\n$ city      &lt;chr&gt; \"Hartford\", \"Bridgeport\", \"New Britain\", \"Groton\", \"Hamden\",…\n$ state     &lt;chr&gt; \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", \"CT\", …\n$ county    &lt;chr&gt; \"Capitol Planning Region\", \"Greater Bridgeport Planning Regi…\n$ locale    &lt;chr&gt; \"City\", \"City\", \"Suburb\", \"Rural\", \"Suburb\", \"Suburb\", \"Subu…\n$ latitude  &lt;dbl&gt; 41.74248, 41.19971, 41.68677, 41.34212, 41.34246, 41.33504, …\n$ longitude &lt;dbl&gt; -72.70677, -73.16397, -72.80608, -72.01666, -72.94175, -73.0…\n\n\n\nSource: NCES EDGE Public School Locations, 2024-25\n\n\n\nSource: NCES EDGE public school geocodes, 2024-25 school year. The locale field is NCES’s urban-centric classification: city, suburb, town, rural."
   },
   {
     "objectID": "bostonfed_neppc/index.html#st_as_sf-adding-geometry",
@@ -882,46 +882,32 @@
     "text": "Categorical Point Maps with mapgl"
   },
   {
-    "objectID": "bostonfed_neppc/index.html#dunkin-vs.-starbucks",
-    "href": "bostonfed_neppc/index.html#dunkin-vs.-starbucks",
+    "objectID": "bostonfed_neppc/index.html#dunkin",
+    "href": "bostonfed_neppc/index.html#dunkin",
     "title": "Mapping in R",
     "section": "Dunkin’ vs. Starbucks",
-    "text": "Dunkin’ vs. Starbucks\n\ncoffee_shops &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv\") %&gt;%\n  st_as_sf(wkt = \"geometry_wkt\", crs = 4326) %&gt;%\n  mutate(tooltip = glue(\"&lt;b&gt;{name}&lt;/b&gt;&lt;br&gt;{city_name}, {state}\"))\n\nmaplibre(style = carto_style(\"positron\"), bounds = ne_sf) %&gt;%\n  add_circle_layer(\n    id           = \"poi-coffee\",\n    source       = coffee_shops,\n    circle_color = match_expr(\n      \"name\",\n      values = c(\"Dunkin'\", \"Starbucks\"),\n      stops  = c(\"#FF671F\", \"#00704A\")\n    ),\n    circle_radius       = 4,\n    circle_stroke_color = \"white\",\n    circle_stroke_width = .4,\n    circle_opacity      = 0.8,\n    tooltip             = \"tooltip\"\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"Coffee Chains\",\n    values       = c(\"Dunkin'\", \"Starbucks\"),\n    colors       = c(\"#FF671F\", \"#00704A\"),\n    patch_shape  = \"circle\",\n    position     = \"bottom-right\",\n    layer_id     = \"poi-coffee\",\n    interactive  = TRUE\n  )\n\n\n\nSource: Overture Maps Foundation. Roughly 2,700 Dunkin’ locations to 750 Starbucks across the region. Toggle Dunkin’ off to see how Starbucks hugs the interstates and the wealthier Boston suburbs."
-  },
-  {
-    "objectID": "bostonfed_neppc/index.html#dunkin-vs.-starbucks-output",
-    "href": "bostonfed_neppc/index.html#dunkin-vs.-starbucks-output",
-    "title": "Mapping in R",
-    "section": "Dunkin’ vs. Starbucks",
-    "text": "Dunkin’ vs. Starbucks"
+    "text": "Dunkin’ vs. Starbucks\n\n\n\n\n\n\nCode for this map →\n\nSource: Overture Maps Foundation. Roughly 2,700 Dunkin’ locations to 750 Starbucks across the region. Toggle Dunkin’ off to see how Starbucks hugs the interstates and the wealthier Boston suburbs."
   },
   {
     "objectID": "bostonfed_neppc/index.html#st_intersection-points-in-polygons",
     "href": "bostonfed_neppc/index.html#st_intersection-points-in-polygons",
     "title": "Mapping in R",
     "section": "st_intersection: Points in Polygons",
-    "text": "st_intersection: Points in Polygons\n\ntown_pop_2020 &lt;- map_dfr(ne_states, \\(st) get_decennial(\n  geography = \"county subdivision\", state = st,\n  variables = \"P1_001N\", year = 2020, geometry = TRUE\n)) %&gt;%\n  filter(value &gt; 0) %&gt;%\n  st_transform(ne_crs) %&gt;%\n  select(town_id = GEOID, town = NAME, pop20 = value)\n\ndunkin_by_town &lt;- coffee_shops %&gt;%\n  filter(name == \"Dunkin'\") %&gt;%\n  st_transform(ne_crs) %&gt;%\n  st_intersection(town_pop_2020) %&gt;%\n  st_drop_geometry() %&gt;%\n  count(town_id, name = \"dunkins\")\n\ndunkin_sf &lt;- town_pop_2020 %&gt;%\n  left_join(dunkin_by_town, by = \"town_id\") %&gt;%\n  replace_na(list(dunkins = 0)) %&gt;%\n  mutate(dunkins_per_10k = dunkins / pop20 * 10000)"
+    "text": "st_intersection: Points in Polygons\n\n\ntown_pop_2020 &lt;- map_dfr(ne_states, \\(st) get_decennial(\n  geography = \"county subdivision\", state = st,\n  variables = \"P1_001N\", year = 2020, geometry = TRUE\n)) %&gt;%\n  filter(value &gt; 0) %&gt;%\n  st_transform(ne_crs) %&gt;%\n  select(town_id = GEOID, town = NAME, pop20 = value)\n\ndunkin_by_town &lt;- coffee_shops %&gt;%\n  filter(name == \"Dunkin'\") %&gt;%\n  st_transform(ne_crs) %&gt;%\n  st_intersection(town_pop_2020) %&gt;%\n  st_drop_geometry() %&gt;%\n  count(town_id, name = \"dunkins\")\n\ndunkin_sf &lt;- town_pop_2020 %&gt;%\n  left_join(dunkin_by_town, by = \"town_id\") %&gt;%\n  replace_na(list(dunkins = 0)) %&gt;%\n  mutate(dunkins_per_10k = dunkins / pop20 * 10000)\n\n\nRaw Counts vs Per Capita\n\n\np1 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_viridis_c(option = \"mako\", name = \"Dunkin' locations\",\n                       trans = \"log10\", direction = -1, na.value = \"gray95\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Raw counts\")\n\np2 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_distiller(palette = \"Oranges\", name = \"Per 10,000 residents\",\n                       direction = 1, na.value = \"white\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Per capita\")\n\np1 + p2"
   },
   {
     "objectID": "bostonfed_neppc/index.html#raw-counts-vs-per-capita",
     "href": "bostonfed_neppc/index.html#raw-counts-vs-per-capita",
     "title": "Mapping in R",
     "section": "Raw Counts vs Per Capita",
-    "text": "Raw Counts vs Per Capita\n\np1 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_viridis_c(option = \"mako\", name = \"Dunkin' locations\",\n                       trans = \"log10\", direction = -1, na.value = \"gray95\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Raw counts\")\n\np2 &lt;- ggplot() +\n  geom_sf(data = dunkin_sf, aes(fill = dunkins_per_10k), color = NA) +\n  geom_sf(data = ne_sf, color = \"black\", linewidth = .25, fill = NA) +\n  coord_sf(crs = ne_crs) +\n  scale_fill_distiller(palette = \"Oranges\", name = \"Per 10,000 residents\",\n                       direction = 1, na.value = \"white\") +\n  theme_void() + theme(legend.position = \"bottom\") +\n  labs(title = \"Per capita\")\n\np1 + p2\n\n\n\nRaw counts favor dense, populous places: Boston has 131 Dunkin’s. Per capita, the leaders are small towns on highway exits, like Tilton NH on I-93, where travelers inflate the numerator. Always normalize for a choropleth unless you’re specifically making a point about total volume, and think about whose population the denominator really is."
-  },
-  {
-    "objectID": "bostonfed_neppc/index.html#raw-counts-vs-per-capita-output",
-    "href": "bostonfed_neppc/index.html#raw-counts-vs-per-capita-output",
-    "title": "Mapping in R",
-    "section": "Raw Counts vs Per Capita",
-    "text": "Raw Counts vs Per Capita"
+    "text": "Raw Counts vs Per Capita\n\n\nRaw counts favor dense, populous places: Boston has 131 Dunkin’s. Per capita, the leaders are small towns on highway exits, like Tilton NH on I-93, where travelers inflate the numerator. Always normalize for a choropleth unless you’re specifically making a point about total volume, and think about whose population the denominator really is."
   },
   {
     "objectID": "bostonfed_neppc/index.html#buffer-analysis-st_buffer",
     "href": "bostonfed_neppc/index.html#buffer-analysis-st_buffer",
     "title": "Mapping in R",
     "section": "Buffer Analysis: st_buffer",
-    "text": "Buffer Analysis: st_buffer\n\nmaine_grocery_buffers &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\") %&gt;%\n  st_transform(26919) %&gt;%\n  st_buffer(10 * 1609.34) %&gt;%\n  st_transform(4326)\n\nmaplibre(bounds = filter(ne_sf, STUSPS == \"ME\"),\n         style = carto_style(\"positron\")) %&gt;%\n  add_fill_layer(\n    id = \"buffers\", source = maine_grocery_buffers,\n    fill_color = \"#202020\", fill_opacity = 0.4\n  )\n\n\nst_buffer() creates a polygon a fixed distance around each point. CRS 26919 (UTM zone 19N) uses meters, so 10 miles = 16,093 meters.\n\nEverything outside the gray is more than 10 miles from a major supermarket chain. That’s about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren’t in this chain-only dataset."
+    "text": "Buffer Analysis: st_buffer\n\nmaine_grocery_buffers &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\") %&gt;%\n  st_transform(26919) %&gt;%\n  st_buffer(10 * 1609.34) %&gt;%\n  st_transform(4326)\n\nmaplibre(style = carto_style(\"positron\"), center = c(-69.2, 45.25), zoom = 6.1,\n         height = \"700px\") %&gt;%\n  add_fill_layer(\n    id = \"buffers\", source = maine_grocery_buffers,\n    fill_color = \"#202020\", fill_opacity = 0.4\n  )\n\n\nst_buffer() creates a polygon a fixed distance around each point. CRS 26919 (UTM zone 19N) uses meters, so 10 miles = 16,093 meters.\n\nEverything outside the gray is more than 10 miles from a major supermarket chain. That’s about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren’t in this chain-only dataset."
   },
   {
     "objectID": "bostonfed_neppc/index.html#buffer-analysis-st_buffer-output",
@@ -935,35 +921,35 @@
     "href": "bostonfed_neppc/index.html#heatmaps",
     "title": "Mapping in R",
     "section": "Heatmaps",
-    "text": "Heatmaps\n\nmaine_grocery &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\")\n\nmaplibre(style = carto_style(\"positron\"),\n         bounds = filter(ne_sf, STUSPS == \"ME\")) %&gt;%\n  add_circle_layer(\n    id = \"poi-grocery\", source = maine_grocery,\n    circle_color = \"#202020\", circle_stroke_color = \"white\", circle_stroke_width = 1\n  ) %&gt;%\n  add_heatmap_layer(\n    id = \"heatmap\", source = maine_grocery, heatmap_radius = 25,\n    heatmap_color = interpolate(\n      property = \"heatmap-density\", values = seq(0, 1, 0.2),\n      stops = c(\"transparent\", magma(5))\n    )\n  )"
+    "text": "Heatmaps\n\n\n\n\n\n\nCode for this map →"
   },
   {
-    "objectID": "bostonfed_neppc/index.html#heatmaps-output",
-    "href": "bostonfed_neppc/index.html#heatmaps-output",
+    "objectID": "bostonfed_neppc/index.html#housing-tenure-by-block-group",
+    "href": "bostonfed_neppc/index.html#housing-tenure-by-block-group",
     "title": "Mapping in R",
-    "section": "Heatmaps",
-    "text": "Heatmaps"
+    "section": "Housing Tenure by Block Group",
+    "text": "Housing Tenure by Block Group\n\nhousing &lt;- get_acs(\n  geography = \"block group\", state = \"NH\", year = 2024, geometry = TRUE,\n  variables = c(owner  = \"B25003_002\", renter   = \"B25003_003\",\n                vacant = \"B25004_001\", seasonal = \"B25004_006\"),\n  output = \"wide\"\n) %&gt;%\n  transmute(GEOID, NAME,\n            `Owner-occupied`    = ownerE,\n            `Renter-occupied`   = renterE,\n            `Seasonal/vacation` = seasonalE,\n            `Other vacant`      = vacantE - seasonalE)"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#four-counts-per-block-group",
+    "href": "bostonfed_neppc/index.html#four-counts-per-block-group",
+    "title": "Mapping in R",
+    "section": "Four Counts per Block Group",
+    "text": "Four Counts per Block Group\n\nDT::datatable(st_drop_geometry(housing), rownames = FALSE,\n              options = list(pageLength = 6))\n\n\n\n\n\nA choropleth can only shade one of these at a time, as a share (% renter or % seasonal), and it can’t show how many homes there are."
   },
   {
     "objectID": "bostonfed_neppc/index.html#dot-density-maps-as_dot_density",
     "href": "bostonfed_neppc/index.html#dot-density-maps-as_dot_density",
     "title": "Mapping in R",
     "section": "Dot-Density Maps: as_dot_density()",
-    "text": "Dot-Density Maps: as_dot_density()\nPolygons hide what’s inside them. A dot-density map draws one dot per unit, placed at random within its block group.\n\nhousing &lt;- get_acs(\n  geography = \"block group\", state = \"NH\", year = 2024, geometry = TRUE,\n  variables = c(owner  = \"B25003_002\", renter   = \"B25003_003\",\n                vacant = \"B25004_001\", seasonal = \"B25004_006\"),\n  output = \"wide\"\n) %&gt;%\n  transmute(GEOID,\n            `Owner-occupied`    = ownerE,\n            `Renter-occupied`   = renterE,\n            `Seasonal/vacation` = seasonalE,\n            `Other vacant`      = vacantE - seasonalE) %&gt;%\n  pivot_longer(-c(GEOID, geometry), names_to = \"tenure\", values_to = \"units\")\n\ndots &lt;- as_dot_density(housing, value = \"units\", values_per_dot = 1,\n                       group = \"tenure\", erase_water = TRUE)\n\n\nerase_water = TRUE cuts lakes and bays out of each block group first, so no one lives in Lake Winnipesaukee\n\n\nas_dot_density() is Kyle Walker’s, in tidycensus. One dot per housing unit is 648,472 points for New Hampshire, and 6.8 million for all of New England. Caveat for this audience: a dot is not an address. It’s a random location inside the right block group."
+    "text": "Dot-Density Maps: as_dot_density()\nPolygons hide what’s inside them. A dot-density map draws one dot per unit, placed at random within its block group, so all four categories share one map.\n\nhousing_long &lt;- housing %&gt;%\n  pivot_longer(-c(GEOID, NAME, geometry), names_to = \"tenure\", values_to = \"units\")\n\ndots &lt;- as_dot_density(housing_long, value = \"units\", values_per_dot = 1,\n                       group = \"tenure\", erase_water = TRUE)\n\n\nerase_water = TRUE cuts lakes and bays out of each block group first, so no one lives in Lake Winnipesaukee\n\n\nas_dot_density() is Kyle Walker’s, in tidycensus. One dot per housing unit is 648,472 points for New Hampshire, and 6.8 million for all of New England. Caveat for this audience: a dot is not an address. It’s a random location inside the right block group."
   },
   {
-    "objectID": "bostonfed_neppc/index.html#too-many-points-vector-tiles",
-    "href": "bostonfed_neppc/index.html#too-many-points-vector-tiles",
+    "objectID": "bostonfed_neppc/index.html#nh-dots",
+    "href": "bostonfed_neppc/index.html#nh-dots",
     "title": "Mapping in R",
-    "section": "Too Many Points? Vector Tiles",
-    "text": "Too Many Points? Vector Tiles\nNew Hampshire alone has 648,472 housing units, far too many points for a browser to load at once. Vector tiles cut the data into small squares, and the map fetches only the ones on screen.\n\ntenure      &lt;- c(\"Owner-occupied\", \"Renter-occupied\", \"Seasonal/vacation\", \"Other vacant\")\ntenure_cols &lt;- c(\"#0072B2\", \"#D55E00\", \"#009E73\", \"#999999\")\n\nmaplibre(style = carto_style(\"positron\"), center = c(-71.6, 44.0), zoom = 7.25,\n         height = \"880px\") %&gt;%\n  add_pmtiles_source(\n    id  = \"housing\",\n    url = \"https://andrewvanleuven.github.io/bostonfed_neppc/data/nh_housing_dots.pmtiles\"\n  ) %&gt;%\n  add_circle_layer(\n    id = \"dots\", source = \"housing\", source_layer = \"dots\",\n    circle_color   = match_expr(\"tenure\", values = tenure, stops = tenure_cols),\n    circle_radius  = interpolate(property = \"zoom\", values = c(5, 9, 13, 17),\n                                 stops = c(1.6, 1.8, 2, 4)),\n    circle_opacity = 0.8\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"NH housing units, 2020-2024 ACS\",\n    values = tenure, colors = tenure_cols, patch_shape = \"circle\",\n    position = \"bottom-right\", layer_id = \"dots\", interactive = TRUE\n  )\n\n\n\ntippecanoe builds the tiles (script). Zoomed out, 1 dot = 50 units. From zoom 9, 1 = 10. From zoom 13, 1 dot = 1 home.\n\n\nNew Hampshire as a microcosm of New England. Zoom from the state down to a neighborhood. Renters cluster in Manchester, Nashua and Concord; owner-occupied suburbs line the Massachusetts border; seasonal homes ring Lake Winnipesaukee, the Seacoast and the White Mountain ski towns (about 10% of NH housing is seasonal). All of New England would be 6.8 million dots and 30+ MB of tiles, too heavy for a GitHub-hosted site. Toggle owners off in the legend to see renters clearly. Each tier is a random subset of the next, so dots never jump as you zoom."
-  },
-  {
-    "objectID": "bostonfed_neppc/index.html#too-many-points-vector-tiles-output",
-    "href": "bostonfed_neppc/index.html#too-many-points-vector-tiles-output",
-    "title": "Mapping in R",
-    "section": "Too Many Points? Vector Tiles",
-    "text": "Too Many Points? Vector Tiles"
+    "section": "A Dot-Density Map of Housing Tenure in NH",
+    "text": "A Dot-Density Map of Housing Tenure in NH\n\n\n\n\n\n\n\nZoomed out, 1 dot = 50 homes. From zoom 9, 1 = 10. From zoom 13, 1 dot = 1 home.\n\nHow this map loads: vector tiles →\n\nNew Hampshire as a microcosm of New England. Zoom from the state down to a neighborhood. Renters cluster in Manchester, Nashua and Concord; owner-occupied suburbs line the Massachusetts border; seasonal homes ring Lake Winnipesaukee, the Seacoast and the White Mountain ski towns (about 10% of NH housing is seasonal). All of New England would be 6.8 million dots and 30+ MB of tiles, too heavy for a GitHub-hosted site. Toggle owners off in the legend to see renters clearly. Each tier is a random subset of the next, so dots never jump as you zoom."
   },
   {
     "objectID": "bostonfed_neppc/index.html#more-things-sf-can-do",
@@ -1027,6 +1013,27 @@
     "title": "Mapping in R",
     "section": "Keeping Web Maps Light",
     "text": "Keeping Web Maps Light\nInteractive maps ship every vertex to the browser. Simplify what the widget embeds:\n\nwfh_web &lt;- wfh_towns_sf %&gt;%\n  st_transform(4326) %&gt;%\n  ms_simplify(keep = 0.35, keep_shapes = TRUE)\n\n\nkeep = 0.35 keeps 35% of the vertices; shared borders stay shared, so towns still tile\nKeep full resolution for analysis and static maps\n\n← Back"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#pocket-dunkin",
+    "href": "bostonfed_neppc/index.html#pocket-dunkin",
+    "title": "Mapping in R",
+    "section": "Dunkin’ vs. Starbucks: The Code",
+    "text": "Dunkin’ vs. Starbucks: The Code\n← Back\n\ncoffee_shops &lt;- read_csv(\"https://andrewvanleuven.github.io/bostonfed_neppc/data/coffee_shops.csv\") %&gt;%\n  st_as_sf(wkt = \"geometry_wkt\", crs = 4326) %&gt;%\n  mutate(tooltip = glue(\"&lt;b&gt;{name}&lt;/b&gt;&lt;br&gt;{city_name}, {state}\"))\n\nmaplibre(style = carto_style(\"positron\"), bounds = ne_sf) %&gt;%\n  add_circle_layer(\n    id           = \"poi-coffee\",\n    source       = coffee_shops,\n    circle_color = match_expr(\n      \"name\",\n      values = c(\"Dunkin'\", \"Starbucks\"),\n      stops  = c(\"#FF671F\", \"#00704A\")\n    ),\n    circle_radius       = 4,\n    circle_stroke_color = \"white\",\n    circle_stroke_width = .4,\n    circle_opacity      = 0.8,\n    tooltip             = \"tooltip\"\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"Coffee Chains\",\n    values       = c(\"Dunkin'\", \"Starbucks\"),\n    colors       = c(\"#FF671F\", \"#00704A\"),\n    patch_shape  = \"circle\",\n    position     = \"bottom-right\",\n    layer_id     = \"poi-coffee\",\n    interactive  = TRUE\n  )"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#pocket-heatmap",
+    "href": "bostonfed_neppc/index.html#pocket-heatmap",
+    "title": "Mapping in R",
+    "section": "Heatmaps: The Code",
+    "text": "Heatmaps: The Code\n← Back\n\nmaine_grocery &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\")\n\nmaplibre(style = carto_style(\"positron\"), center = c(-69.2, 45.25), zoom = 6.3,\n         height = \"780px\") %&gt;%\n  add_circle_layer(\n    id = \"poi-grocery\", source = maine_grocery,\n    circle_color = \"#202020\", circle_stroke_color = \"white\", circle_stroke_width = 1\n  ) %&gt;%\n  add_heatmap_layer(\n    id = \"heatmap\", source = maine_grocery, heatmap_radius = 25,\n    heatmap_color = interpolate(\n      property = \"heatmap-density\", values = seq(0, 1, 0.2),\n      stops = c(\"transparent\", magma(5))\n    )\n  )"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#pocket-tiles",
+    "href": "bostonfed_neppc/index.html#pocket-tiles",
+    "title": "Mapping in R",
+    "section": "Too Many Points? Vector Tiles",
+    "text": "Too Many Points? Vector Tiles\n← Back\nNew Hampshire alone has 648,472 housing units, far too many points for a browser to load at once. Vector tiles cut the data into small squares, and the map fetches only the ones on screen.\n\ntenure      &lt;- c(\"Owner-occupied\", \"Renter-occupied\", \"Seasonal/vacation\", \"Other vacant\")\ntenure_cols &lt;- c(\"#0072B2\", \"#D55E00\", \"#009E73\", \"#999999\")\n\nmaplibre(style = carto_style(\"positron\"), center = c(-71.6, 43.98), zoom = 7.05,\n         height = \"880px\") %&gt;%\n  add_pmtiles_source(\n    id  = \"housing\",\n    url = \"https://andrewvanleuven.github.io/bostonfed_neppc/data/nh_housing_dots.pmtiles\"\n  ) %&gt;%\n  add_circle_layer(\n    id = \"dots\", source = \"housing\", source_layer = \"dots\",\n    circle_color   = match_expr(\"tenure\", values = tenure, stops = tenure_cols),\n    circle_radius  = interpolate(property = \"zoom\", values = c(5, 9, 13, 17),\n                                 stops = c(1.6, 1.8, 2, 4)),\n    circle_opacity = 0.8\n  ) %&gt;%\n  add_categorical_legend(\n    legend_title = \"NH housing units, 2020-2024 ACS\",\n    values = tenure, colors = tenure_cols, patch_shape = \"circle\",\n    position = \"bottom-right\", layer_id = \"dots\", interactive = TRUE\n  )\n\n\ntippecanoe builds the tiles (script). Zoomed out, 1 dot = 50 units. From zoom 9, 1 = 10. From zoom 13, 1 dot = 1 home."
   },
   {
     "objectID": "about.html",
