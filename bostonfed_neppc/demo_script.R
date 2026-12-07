@@ -131,7 +131,7 @@ ggplot(heating_oil) +
   scale_fill_viridis_c(
     name      = "Share of households\nheating with fuel oil",
     labels    = percent_format(accuracy = 1),
-    option    = "rocket",
+    option    = "D",
     direction = -1
   ) +
   theme_void(base_family = "Verdana") +

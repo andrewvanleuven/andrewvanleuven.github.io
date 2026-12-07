@@ -180,7 +180,7 @@ This is the key insight that makes R spatial data so ergonomic. You don't need t
 
 ## Coordinate Reference Systems
 
-**The earth is round. Maps are flat. Something has to give.**
+**The earth is round. Maps are flat.**
 
 A **CRS** defines how 3D coordinates get projected onto a 2D surface.
 
@@ -452,7 +452,7 @@ ggplot(heating_oil) +
   scale_fill_viridis_c(
     name = "Share of households\nheating with fuel oil",
     labels = percent_format(accuracy = 1),
-    option = "rocket",
+    option = "D",
     direction = -1
   ) +
   theme_void(base_family = "Verdana") +
