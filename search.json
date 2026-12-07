@@ -669,7 +669,7 @@
     "href": "bostonfed_neppc/index.html#getting-boundary-data",
     "title": "Mapping in R",
     "section": "Getting Boundary Data",
-    "text": "Getting Boundary Data\n\nTIGER/Line files: the Census Bureau’s authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more\ntigris: an R package that downloads TIGER/Line files directly from the Census API and returns them as sf objects, ready to map\n\n\nstates_sf &lt;- states(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STUSPS %in% c(\"AK\", \"HI\", \"PR\", \"VI\", \"GU\", \"AS\", \"MP\"))\n\ncounties_sf &lt;- counties(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STATEFP %in% c(\"02\", \"15\", \"72\", \"78\", \"66\", \"60\", \"69\"))\n\n\ncb = TRUE: simplified cartographic boundary (better for maps)\nresolution = \"20m\": 1:20,000,000 scale (right for national maps)\nThe filter removes Alaska, Hawaii, and territories\n\n\ntigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use."
+    "text": "Getting Boundary Data\n\nTIGER/Line files (Topologically Integrated Geographic Encoding and Referencing): the Census Bureau’s authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more\ntigris: an R package that downloads TIGER/Line files directly from the Census API and returns them as sf objects, ready to map\n\n\nstates_sf &lt;- states(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STUSPS %in% c(\"AK\", \"HI\", \"PR\", \"VI\", \"GU\", \"AS\", \"MP\"))\n\ncounties_sf &lt;- counties(cb = TRUE, resolution = \"20m\") %&gt;%\n  filter(!STATEFP %in% c(\"02\", \"15\", \"72\", \"78\", \"66\", \"60\", \"69\"))\n\n\ncb = TRUE: simplified cartographic boundary (better for maps)\nresolution = \"20m\": 1:20,000,000 scale (right for national maps)\nThe filter removes Alaska, Hawaii, and territories\n\n\ntigris has many other geographies too: tracts, block groups, places, county subdivisions (New England towns), school districts, congressional districts, ZIP codes, roads, water features. All come back as sf objects ready to use."
   },
   {
     "objectID": "bostonfed_neppc/index.html#your-first-map",
@@ -760,7 +760,7 @@
     "href": "bostonfed_neppc/index.html#finding-variables",
     "title": "Mapping in R",
     "section": "Finding Variables",
-    "text": "Finding Variables\n\nv24 &lt;- load_variables(2024, \"acs5\", cache = TRUE)\n\n\nv24 %&gt;%\n  filter(str_detect(concept, regex(\"heating fuel\", ignore_case = TRUE))) %&gt;%\n  select(name, label, concept)\n\n\n\n# A tibble: 34 × 3\n   name       label                                                      concept\n   &lt;chr&gt;      &lt;chr&gt;                                                      &lt;chr&gt;  \n 1 B25040_001 Estimate!!Total:                                           House …\n 2 B25040_002 Estimate!!Total:!!Utility gas                              House …\n 3 B25040_003 Estimate!!Total:!!Bottled or tank gas (propane, butane, e… House …\n 4 B25040_004 Estimate!!Total:!!Electricity                              House …\n 5 B25040_005 Estimate!!Total:!!Fuel oil, kerosene, etc.                 House …\n 6 B25040_006 Estimate!!Total:!!Coal or coke                             House …\n 7 B25040_007 Estimate!!Total:!!Wood                                     House …\n 8 B25040_008 Estimate!!Total:!!Solar energy                             House …\n 9 B25040_009 Estimate!!Total:!!Other fuel                               House …\n10 B25040_010 Estimate!!Total:!!No fuel used                             House …\n# ℹ 24 more rows\n\n\nThere are ~28,000 ACS 5-year variables. load_variables() + str_detect() is how you find what you need."
+    "text": "Finding Variables\n\nv24 &lt;- load_variables(2024, \"acs5\", cache = TRUE)\n\n\nv24 %&gt;%\n  filter(str_detect(concept, regex(\"heating fuel\", ignore_case = TRUE))) %&gt;%\n  select(name, label, concept)\n\n\n\n# A tibble: 34 × 3\n   name       label                                                      concept\n   &lt;chr&gt;      &lt;chr&gt;                                                      &lt;chr&gt;  \n 1 B25040_001 Estimate!!Total:                                           House …\n 2 B25040_002 Estimate!!Total:!!Utility gas                              House …\n 3 B25040_003 Estimate!!Total:!!Bottled or tank gas (propane, butane, e… House …\n 4 B25040_004 Estimate!!Total:!!Electricity                              House …\n 5 B25040_005 Estimate!!Total:!!Fuel oil, kerosene, etc.                 House …\n 6 B25040_006 Estimate!!Total:!!Coal or coke                             House …\n 7 B25040_007 Estimate!!Total:!!Wood                                     House …\n 8 B25040_008 Estimate!!Total:!!Solar energy                             House …\n 9 B25040_009 Estimate!!Total:!!Other fuel                               House …\n10 B25040_010 Estimate!!Total:!!No fuel used                             House …\n# ℹ 24 more rows\n\n\n\nThere are ~28,000 ACS 5-year variables. load_variables() + str_detect() is how you find what you need."
   },
   {
     "objectID": "bostonfed_neppc/index.html#pulling-heating-fuel-data-with-geometry",
@@ -802,7 +802,7 @@
     "href": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut",
     "title": "Mapping in R",
     "section": "A New England Quirk: Connecticut",
-    "text": "A New England Quirk: Connecticut\nIn 2022 the Census Bureau replaced Connecticut’s 8 counties with 9 planning regions.\n\nct_2019 &lt;- counties(state = \"CT\", cb = TRUE, year = 2019)\nct_2024 &lt;- counties(state = \"CT\", cb = TRUE, year = 2024)\n\nct_map &lt;- function(x, title) {\n  ggplot(x) +\n    geom_sf(fill = \"#dfe7f2\", color = \"#1b365d\", linewidth = 0.6) +\n    geom_sf_text(aes(label = GEOID), size = 5) +\n    coord_sf(crs = ne_crs) +\n    theme_void() +\n    labs(title = title)\n}\n\nct_map(ct_2019, \"2019: 8 counties\") + ct_map(ct_2024, \"2024: 9 planning regions\")\n\n\n\nThe boundaries and the GEOIDs changed (09001 → 09110–09190), so any county panel that spans 2022 breaks in Connecticut.\n\nMost economists find this out when a merge silently drops Connecticut. The Census Bureau publishes a crosswalk, but for a lot of work the better answer is to use towns, which did not change. That’s next."
+    "text": "A New England Quirk: Connecticut\nIn 2022 the Census Bureau replaced Connecticut’s 8 counties with 9 planning regions.\n\nct_2019 &lt;- counties(state = \"CT\", cb = TRUE, year = 2019)\nct_2024 &lt;- counties(state = \"CT\", cb = TRUE, year = 2024)\n\nct_map &lt;- function(x, title) {\n  ggplot(x) +\n    geom_sf(fill = \"#dfe7f2\", color = \"#1b365d\", linewidth = 0.6) +\n    geom_sf_text(aes(label = GEOID), size = 5) +\n    coord_sf(crs = ne_crs) +\n    theme_void() +\n    labs(title = title)\n}\n\nct_map(ct_2019, \"2019: 8 counties\") + ct_map(ct_2024, \"2024: 9 planning regions\")\n\n\n\nThe boundaries and the GEOIDs changed (09001 → 09110–09190), so any county panel that spans 2022 breaks in Connecticut.\n\n\nI’m not a fan.\n\nMost economists find this out when a merge silently drops Connecticut. The Census Bureau publishes a crosswalk, but for a lot of work the better answer is to use towns, which did not change. That’s next."
   },
   {
     "objectID": "bostonfed_neppc/index.html#a-new-england-quirk-connecticut-output",
@@ -812,18 +812,11 @@
     "text": "A New England Quirk: Connecticut"
   },
   {
-    "objectID": "bostonfed_neppc/index.html#towns-county-subdivisions",
-    "href": "bostonfed_neppc/index.html#towns-county-subdivisions",
+    "objectID": "bostonfed_neppc/index.html#towns",
+    "href": "bostonfed_neppc/index.html#towns",
     "title": "Mapping in R",
     "section": "Towns: County Subdivisions",
-    "text": "Towns: County Subdivisions\nIn New England, towns are the unit that matters. Census calls them county subdivisions.\n\nwfh_towns &lt;- function(year, geometry = FALSE) {\n  map_dfr(ne_states, \\(st) get_acs(\n    geography = \"county subdivision\", state = st, year = year,\n    variables = c(wfh = \"B08301_021\", workers = \"B08301_001\"),\n    geometry = geometry\n  )) %&gt;%\n    select(GEOID, NAME, variable, estimate) %&gt;%\n    pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n    filter(workers &gt; 0) %&gt;%\n    mutate(wfh_pct = wfh / workers)\n}\n\nwfh_2019 &lt;- wfh_towns(2019)\nwfh_2024 &lt;- wfh_towns(2024, geometry = TRUE)\n\nget_acs() only fetches county subdivision geometry one state at a time, so we loop with map_dfr()."
-  },
-  {
-    "objectID": "bostonfed_neppc/index.html#joining-across-the-connecticut-break",
-    "href": "bostonfed_neppc/index.html#joining-across-the-connecticut-break",
-    "title": "Mapping in R",
-    "section": "Joining Across the Connecticut Break",
-    "text": "Joining Across the Connecticut Break\n\nsum(!wfh_2024$GEOID %in% wfh_2019$GEOID)\n\n[1] 182\n\n\n\nA town GEOID embeds its county, so every Connecticut town “moved.” The fix is to join on state FIPS + the 5-digit town code, which never changed:\n\ntown_key &lt;- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))\n\nwfh_towns_sf &lt;- wfh_2024 %&gt;%\n  mutate(key = town_key(GEOID)) %&gt;%\n  left_join(wfh_2019 %&gt;% transmute(key = town_key(GEOID), wfh_pct_2019 = wfh_pct),\n            by = \"key\") %&gt;%\n  rename(wfh_pct_2024 = wfh_pct)"
+    "text": "Towns: County Subdivisions\nIn New England, towns are the unit that matters. Census calls them county subdivisions.\n\nwfh_towns &lt;- function(year, geometry = FALSE) {\n  map_dfr(ne_states, \\(st) get_acs(\n    geography = \"county subdivision\", state = st, year = year,\n    variables = c(wfh = \"B08301_021\", workers = \"B08301_001\"),\n    geometry = geometry\n  )) %&gt;%\n    select(GEOID, NAME, variable, estimate) %&gt;%\n    pivot_wider(names_from = variable, values_from = estimate) %&gt;%\n    filter(workers &gt; 0) %&gt;%\n    mutate(wfh_pct = wfh / workers)\n}\n\nwfh_2019 &lt;- wfh_towns(2019)\nwfh_2024 &lt;- wfh_towns(2024, geometry = TRUE)\n\nget_acs() only fetches county subdivision geometry one state at a time, so we loop with map_dfr().\nJoining 2019 to 2024 across the CT break →"
   },
   {
     "objectID": "bostonfed_neppc/index.html#finding-better-breaks-jenks",
@@ -833,22 +826,15 @@
     "text": "Finding Better Breaks: Jenks\nSkewed data looks like one color with a linear scale. Jenks natural breaks fix that.\n\ncombined &lt;- c(wfh_towns_sf$wfh_pct_2019, wfh_towns_sf$wfh_pct_2024)\n\nbrks &lt;- classIntervals(combined[!is.na(combined)], n = 5, style = \"jenks\")$brks %&gt;%\n  round(2)\n\npal &lt;- brewer.pal(length(brks), \"YlGnBu\")\n\nUsing the combined distribution ensures both maps share the same color scale."
   },
   {
-    "objectID": "bostonfed_neppc/index.html#keeping-web-maps-light",
-    "href": "bostonfed_neppc/index.html#keeping-web-maps-light",
-    "title": "Mapping in R",
-    "section": "Keeping Web Maps Light",
-    "text": "Keeping Web Maps Light\nInteractive maps ship every vertex to the browser. Simplify what the widget embeds:\n\nwfh_web &lt;- wfh_towns_sf %&gt;%\n  st_transform(4326) %&gt;%\n  ms_simplify(keep = 0.35, keep_shapes = TRUE)\n\n\nkeep = 0.35 keeps 35% of the vertices; shared borders stay shared, so towns still tile\nKeep full resolution for analysis and static maps"
-  },
-  {
-    "objectID": "bostonfed_neppc/index.html#comparing-maps-with-compare",
-    "href": "bostonfed_neppc/index.html#comparing-maps-with-compare",
+    "objectID": "bostonfed_neppc/index.html#compare",
+    "href": "bostonfed_neppc/index.html#compare",
     "title": "Mapping in R",
     "section": "Comparing Maps with compare()",
-    "text": "Comparing Maps with compare()\n\nwfh_map &lt;- function(column, title) {\n  maplibre(bounds = ne_sf, style = carto_style(\"voyager\")) %&gt;%\n    add_source(id = \"towns\", data = wfh_web) %&gt;%\n    add_fill_layer(id = column, source = \"towns\",\n      fill_color = interpolate(column = column,\n                               values = brks, stops = pal, na_color = \"lightgrey\"),\n      fill_opacity = 0.85, tooltip = \"NAME\") %&gt;%\n    add_line_layer(id = \"states\", source = ne_sf, line_width = .5) %&gt;%\n    add_continuous_legend(title, values = percent(brks), colors = pal,\n                          position = \"top-left\")\n}\n\ncompare(wfh_map(\"wfh_pct_2019\", \"Work from home, 2015-2019\"),\n        wfh_map(\"wfh_pct_2024\", \"Work from home, 2020-2024\"),\n        height = \"900px\")\n\n\n\nDrag the slider. Remote work roughly doubled nearly everywhere, but look at the ring around Boston and the Upper Valley versus the old mill towns. Tiny towns swing wildly because the ACS margins of error are huge there; zoom in and hover to show one."
+    "text": "Comparing Maps with compare()\nKeeping web maps light →\n\nwfh_map &lt;- function(column, title) {\n  maplibre(bounds = ne_sf, style = carto_style(\"voyager\")) %&gt;%\n    add_source(id = \"towns\", data = wfh_web) %&gt;%\n    add_fill_layer(id = column, source = \"towns\",\n      fill_color = interpolate(column = column,\n                               values = brks, stops = pal, na_color = \"lightgrey\"),\n      fill_opacity = 0.85, tooltip = \"NAME\") %&gt;%\n    add_line_layer(id = \"states\", source = ne_sf, line_width = .5) %&gt;%\n    add_continuous_legend(title, values = percent(brks), colors = pal,\n                          position = \"top-left\")\n}\n\ncompare(wfh_map(\"wfh_pct_2019\", \"Work from home, 2015-2019\"),\n        wfh_map(\"wfh_pct_2024\", \"Work from home, 2020-2024\"),\n        height = \"900px\")\n\n\n\nDrag the slider. Remote work roughly doubled nearly everywhere, but look at the ring around Boston and the Upper Valley versus the old mill towns. Tiny towns swing wildly because the ACS margins of error are huge there; zoom in and hover to show one."
   },
   {
-    "objectID": "bostonfed_neppc/index.html#comparing-maps-with-compare-output",
-    "href": "bostonfed_neppc/index.html#comparing-maps-with-compare-output",
+    "objectID": "bostonfed_neppc/index.html#compare-output",
+    "href": "bostonfed_neppc/index.html#compare-output",
     "title": "Mapping in R",
     "section": "Comparing Maps with compare()",
     "text": "Comparing Maps with compare()"
@@ -945,18 +931,18 @@
     "text": "Buffer Analysis: st_buffer"
   },
   {
-    "objectID": "bostonfed_neppc/index.html#from-dense-points-to-heatmap",
-    "href": "bostonfed_neppc/index.html#from-dense-points-to-heatmap",
+    "objectID": "bostonfed_neppc/index.html#heatmaps",
+    "href": "bostonfed_neppc/index.html#heatmaps",
     "title": "Mapping in R",
-    "section": "From Dense Points to Heatmap",
-    "text": "From Dense Points to Heatmap\n\nma_dunkin &lt;- coffee_shops %&gt;%\n  filter(state == \"MA\", name == \"Dunkin'\") %&gt;%\n  st_jitter(factor = 0.0001)\n\nmaplibre(style = carto_style(\"positron\"),\n         bounds = filter(ne_sf, STUSPS == \"MA\")) %&gt;%\n  add_circle_layer(\n    id = \"poi-dunkin\", source = ma_dunkin,\n    circle_color = \"#FF671F\", circle_stroke_color = \"white\", circle_stroke_width = 1\n  ) %&gt;%\n  add_heatmap_layer(\n    id = \"heatmap\", source = ma_dunkin, heatmap_radius = 25,\n    heatmap_color = interpolate(\n      property = \"heatmap-density\", values = seq(0, 1, 0.2),\n      stops = c(\"transparent\", magma(5))\n    )\n  )"
+    "section": "Heatmaps",
+    "text": "Heatmaps\n\nmaine_grocery &lt;- grocery_stores %&gt;%\n  filter(state == \"ME\")\n\nmaplibre(style = carto_style(\"positron\"),\n         bounds = filter(ne_sf, STUSPS == \"ME\")) %&gt;%\n  add_circle_layer(\n    id = \"poi-grocery\", source = maine_grocery,\n    circle_color = \"#202020\", circle_stroke_color = \"white\", circle_stroke_width = 1\n  ) %&gt;%\n  add_heatmap_layer(\n    id = \"heatmap\", source = maine_grocery, heatmap_radius = 25,\n    heatmap_color = interpolate(\n      property = \"heatmap-density\", values = seq(0, 1, 0.2),\n      stops = c(\"transparent\", magma(5))\n    )\n  )"
   },
   {
-    "objectID": "bostonfed_neppc/index.html#from-dense-points-to-heatmap-output",
-    "href": "bostonfed_neppc/index.html#from-dense-points-to-heatmap-output",
+    "objectID": "bostonfed_neppc/index.html#heatmaps-output",
+    "href": "bostonfed_neppc/index.html#heatmaps-output",
     "title": "Mapping in R",
-    "section": "From Dense Points to Heatmap",
-    "text": "From Dense Points to Heatmap"
+    "section": "Heatmaps",
+    "text": "Heatmaps"
   },
   {
     "objectID": "bostonfed_neppc/index.html#dot-density-maps-as_dot_density",
@@ -1027,6 +1013,20 @@
     "title": "Mapping in R",
     "section": "Thank You",
     "text": "Thank You\nAndrew Van Leuven University of Vermont\nandrew.vanleuven@uvm.edu\nhttps://andrewvanleuven.com\n\nWith thanks to the Boston Fed’s New England Public Policy Center for hosting.\n\n\nQuestions?\n\nThank Jeff and the NEPPC team."
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#pocket-ct-join",
+    "href": "bostonfed_neppc/index.html#pocket-ct-join",
+    "title": "Mapping in R",
+    "section": "Joining Across the Connecticut Break",
+    "text": "Joining Across the Connecticut Break\n← Back\n\nsum(!wfh_2024$GEOID %in% wfh_2019$GEOID)\n\n[1] 182\n\n\n\nA town GEOID embeds its county, so every Connecticut town “moved.” The fix is to join on state FIPS + the 5-digit town code, which never changed:\n\ntown_key &lt;- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))\n\nwfh_towns_sf &lt;- wfh_2024 %&gt;%\n  mutate(key = town_key(GEOID)) %&gt;%\n  left_join(wfh_2019 %&gt;% transmute(key = town_key(GEOID), wfh_pct_2019 = wfh_pct),\n            by = \"key\") %&gt;%\n  rename(wfh_pct_2024 = wfh_pct)"
+  },
+  {
+    "objectID": "bostonfed_neppc/index.html#pocket-web-light",
+    "href": "bostonfed_neppc/index.html#pocket-web-light",
+    "title": "Mapping in R",
+    "section": "Keeping Web Maps Light",
+    "text": "Keeping Web Maps Light\nInteractive maps ship every vertex to the browser. Simplify what the widget embeds:\n\nwfh_web &lt;- wfh_towns_sf %&gt;%\n  st_transform(4326) %&gt;%\n  ms_simplify(keep = 0.35, keep_shapes = TRUE)\n\n\nkeep = 0.35 keeps 35% of the vertices; shared borders stay shared, so towns still tile\nKeep full resolution for analysis and static maps\n\n← Back"
   },
   {
     "objectID": "about.html",
