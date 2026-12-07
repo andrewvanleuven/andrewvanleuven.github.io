@@ -454,25 +454,24 @@ maine_grocery_buffers <- grocery_stores %>%
 
 maplibre_view(maine_grocery_buffers)
 
-# dense points are hard to read -- a heatmap shows where they concentrate
-ma_dunkin <- coffee_shops %>%
-  filter(state == "MA", name == "Dunkin'") %>%
-  st_jitter(factor = 0.0001)
+# a heatmap shows where points concentrate
+maine_grocery <- grocery_stores %>%
+  filter(state == "ME")
 
 maplibre(
   style  = carto_style("positron"),
-  bounds = filter(ne_sf, STUSPS == "MA")
+  bounds = filter(ne_sf, STUSPS == "ME")
 ) %>%
   add_circle_layer(
-    id                  = "poi-dunkin",
-    source              = ma_dunkin,
-    circle_color        = "#FF671F",
+    id                  = "poi-grocery",
+    source              = maine_grocery,
+    circle_color        = "#202020",
     circle_stroke_color = "white",
     circle_stroke_width = 1
   ) %>%
   add_heatmap_layer(
     id             = "heatmap",
-    source         = ma_dunkin,
+    source         = maine_grocery,
     heatmap_radius = 25,
     heatmap_color  = interpolate(
       property = "heatmap-density",

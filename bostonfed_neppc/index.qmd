@@ -30,6 +30,13 @@ execute:
 ```{=html}
 <style>
 .reveal pre code { max-height: 800px; }
+.reveal .pocket-button {
+  position: absolute; right: 0; bottom: 0;
+  font-size: 0.45em; padding: 0.3em 0.9em;
+  border: 2px solid #1b365d; border-radius: 6px;
+  color: #1b365d; background: white;
+}
+.reveal .pocket-button:hover { background: #1b365d; color: white; }
 </style>
 ```
 
@@ -120,11 +127,16 @@ GIS has historically required specialized software (ArcGIS, QGIS). R has changed
 ::: {.column width="55%"}
 **Vector data** (what we'll use today)
 
-| Type | Examples |
-|------|---------|
-| **Points** | employers, schools, stores, transit stops |
-| **Lines** | roads, rivers, rail corridors |
-| **Polygons** | towns, counties, states, tracts |
+```{=html}
+<table>
+<thead><tr><th>Type</th><th>Examples</th></tr></thead>
+<tbody>
+<tr class="fragment"><td><strong>Points</strong></td><td>employers, schools, stores, transit stops</td></tr>
+<tr class="fragment"><td><strong>Lines</strong></td><td>roads, rivers, rail corridors</td></tr>
+<tr class="fragment"><td><strong>Polygons</strong></td><td>towns, counties, states, tracts</td></tr>
+</tbody>
+</table>
+```
 
 :::
 ::: {.column width="45%"}
@@ -233,7 +245,7 @@ The most common beginner mistake is mixing CRS. If your layers don't line up, 9 
 
 ## Getting Boundary Data
 
-- **TIGER/Line files**: the Census Bureau's authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more
+- **TIGER/Line files** (Topologically Integrated Geographic Encoding and Referencing): the Census Bureau's authoritative geographic boundary dataset, covering states, counties, tracts, roads, water features, and more
 - **`tigris`**: an R package that downloads TIGER/Line files directly from the Census API and returns them as `sf` objects, ready to map
 
 ```{r}
@@ -395,7 +407,7 @@ v24 %>%
   select(name, label, concept)
 ```
 
-There are ~28,000 ACS 5-year variables. `load_variables()` + `str_detect()` is how you find what you need.
+- There are ~28,000 ACS 5-year variables. `load_variables()` + `str_detect()` is how you find what you need.
 
 ## Pulling Heating Fuel Data with Geometry
 
@@ -501,11 +513,15 @@ ct_map(ct_2019, "2019: 8 counties") + ct_map(ct_2024, "2024: 9 planning regions"
 
 The boundaries **and** the GEOIDs changed (`09001` → `09110`–`09190`), so any county panel that spans 2022 breaks in Connecticut.
 
+. . .
+
+I'm not a fan.
+
 ::: {.notes}
 Most economists find this out when a merge silently drops Connecticut. The Census Bureau publishes a crosswalk, but for a lot of work the better answer is to use towns, which did not change. That's next.
 :::
 
-## Towns: County Subdivisions
+## Towns: County Subdivisions {#towns}
 
 In New England, **towns** are the unit that matters. Census calls them *county subdivisions*.
 
@@ -529,17 +545,9 @@ wfh_2024 <- wfh_towns(2024, geometry = TRUE)
 
 `get_acs()` only fetches county subdivision geometry one state at a time, so we loop with `map_dfr()`.
 
-## Joining Across the Connecticut Break
-
 ```{r}
-sum(!wfh_2024$GEOID %in% wfh_2019$GEOID)
-```
-
-. . .
-
-A town GEOID embeds its county, so every Connecticut town "moved." The fix is to join on **state FIPS + the 5-digit town code**, which never changed:
-
-```{r}
+#| include: false
+# Shown on the "Joining Across the Connecticut Break" pocket slide
 town_key <- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))
 
 wfh_towns_sf <- wfh_2024 %>%
@@ -548,6 +556,8 @@ wfh_towns_sf <- wfh_2024 %>%
             by = "key") %>%
   rename(wfh_pct_2024 = wfh_pct)
 ```
+
+[Joining 2019 to 2024 across the CT break →](#/pocket-ct-join){.pocket-button}
 
 ## Finding Better Breaks: Jenks
 
@@ -564,20 +574,17 @@ pal <- brewer.pal(length(brks), "YlGnBu")
 
 Using the combined distribution ensures both maps share the same color scale.
 
-## Keeping Web Maps Light
-
-Interactive maps ship every vertex to the browser. Simplify what the widget embeds:
-
 ```{r}
+#| include: false
+# Shown on the "Keeping Web Maps Light" pocket slide
 wfh_web <- wfh_towns_sf %>%
   st_transform(4326) %>%
   ms_simplify(keep = 0.35, keep_shapes = TRUE)
 ```
 
-- `keep = 0.35` keeps 35% of the vertices; shared borders stay shared, so towns still tile
-- Keep full resolution for analysis and static maps
+## Comparing Maps with `compare()` {#compare}
 
-## Comparing Maps with `compare()`
+[Keeping web maps light →](#/pocket-web-light){.pocket-button}
 
 ```{r}
 #| eval: true
@@ -803,23 +810,22 @@ maplibre(bounds = filter(ne_sf, STUSPS == "ME"),
 Everything outside the gray is more than 10 miles from a major supermarket chain. That's about two-thirds of Maine by area, though far less of it by population. Independent grocers fill some of the gap, and they aren't in this chain-only dataset.
 :::
 
-## From Dense Points to Heatmap
+## Heatmaps
 
 ```{r}
 #| eval: true
 #| output-location: slide
-ma_dunkin <- coffee_shops %>%
-  filter(state == "MA", name == "Dunkin'") %>%
-  st_jitter(factor = 0.0001)
+maine_grocery <- grocery_stores %>%
+  filter(state == "ME")
 
 maplibre(style = carto_style("positron"),
-         bounds = filter(ne_sf, STUSPS == "MA")) %>%
+         bounds = filter(ne_sf, STUSPS == "ME")) %>%
   add_circle_layer(
-    id = "poi-dunkin", source = ma_dunkin,
-    circle_color = "#FF671F", circle_stroke_color = "white", circle_stroke_width = 1
+    id = "poi-grocery", source = maine_grocery,
+    circle_color = "#202020", circle_stroke_color = "white", circle_stroke_width = 1
   ) %>%
   add_heatmap_layer(
-    id = "heatmap", source = ma_dunkin, heatmap_radius = 25,
+    id = "heatmap", source = maine_grocery, heatmap_radius = 25,
     heatmap_color = interpolate(
       property = "heatmap-density", values = seq(0, 1, 0.2),
       stops = c("transparent", magma(5))
@@ -957,3 +963,42 @@ With thanks to the Boston Fed's New England Public Policy Center for hosting.
 ::: {.notes}
 Thank Jeff and the NEPPC team.
 :::
+
+## Joining Across the Connecticut Break {#pocket-ct-join visibility="uncounted"}
+
+[← Back](#/towns){.pocket-button}
+
+```{r}
+sum(!wfh_2024$GEOID %in% wfh_2019$GEOID)
+```
+
+. . .
+
+A town GEOID embeds its county, so every Connecticut town "moved." The fix is to join on **state FIPS + the 5-digit town code**, which never changed:
+
+```{r}
+#| eval: false
+town_key <- function(geoid) paste0(str_sub(geoid, 1, 2), str_sub(geoid, 6, 10))
+
+wfh_towns_sf <- wfh_2024 %>%
+  mutate(key = town_key(GEOID)) %>%
+  left_join(wfh_2019 %>% transmute(key = town_key(GEOID), wfh_pct_2019 = wfh_pct),
+            by = "key") %>%
+  rename(wfh_pct_2024 = wfh_pct)
+```
+
+## Keeping Web Maps Light {#pocket-web-light visibility="uncounted"}
+
+Interactive maps ship every vertex to the browser. Simplify what the widget embeds:
+
+```{r}
+#| eval: false
+wfh_web <- wfh_towns_sf %>%
+  st_transform(4326) %>%
+  ms_simplify(keep = 0.35, keep_shapes = TRUE)
+```
+
+- `keep = 0.35` keeps 35% of the vertices; shared borders stay shared, so towns still tile
+- Keep full resolution for analysis and static maps
+
+[← Back](#/compare){.pocket-button}
